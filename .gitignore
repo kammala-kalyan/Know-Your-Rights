@@ -1,4 +1,27 @@
 # =========================
+# OCR / Local Model Files
+# =========================
+test_ocr/
+ocr_models/
+models/
+*.onnx
+*.bin
+
+# =========================
+# Hugging Face / ML Caches
+# =========================
+.cache/
+huggingface/
+.huggingface/
+
+# =========================
+# Temporary OCR Files
+# =========================
+*.tmp
+*.temp
+.ocr_page_*.png
+
+# =========================
 # Environment & Secrets
 # =========================
 .env

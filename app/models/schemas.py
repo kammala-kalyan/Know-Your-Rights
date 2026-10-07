@@ -24,3 +24,4 @@ class QueryResponse(BaseModel):
 class IngestResponse(BaseModel):
     message: str
     chunks_ingested: int
+    extracted_text: Optional[str] = None

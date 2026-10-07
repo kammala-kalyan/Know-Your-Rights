@@ -29,7 +29,7 @@ class Settings(BaseSettings):
 
     # Models (resolved from OpenRouter — used for embeddings only)
     embedding_model: str = ""
-    llm_model: str = ""  # OpenRouter LLM model (used when llm_provider=openrouter)
+    llm_model: str = ""
 
     # Embedding dimensions for the chosen model
     # nvidia/llama-nemotron-embed-vl-1b-v2 outputs 2048-dim vectors
@@ -41,18 +41,30 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     # Local / Offline RAG settings
     # ------------------------------------------------------------------
+
     # Local embeddings (sentence-transformers)
     local_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
     # Local re-ranker (cross-encoder)
     local_reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    rerank_top_n: int = 5          # final number of chunks passed to the LLM
-    retrieve_top_k: int = 20       # initial FAISS retrieval size before rerank
+    rerank_top_n: int = 5
+    retrieve_top_k: int = 20
 
     # Local vector store (FAISS) persistence
     faiss_dir: str = "app/data/faiss_db"
 
-    # Local LLM via Ollama (never use "localhost" in stored value — avoids IPv4/IPv6 mismatches)
+    # ------------------------------------------------------------------
+    # OCR settings
+    # ------------------------------------------------------------------
+
+    # IndicOCR device: "cpu" for CPU, "cuda" for NVIDIA GPU
+    ocr_device: str = "cpu"
+
+    # Minimum extracted text length before OCR fallback is triggered
+    ocr_min_text_length: int = 50
+
+    # Local LLM via Ollama
+    # Never use "localhost" in stored value — avoids IPv4/IPv6 mismatches
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "mistral"
 
@@ -61,8 +73,10 @@ class Settings(BaseSettings):
     def _normalize_ollama_url(cls, v: object) -> str:
         if v is None or (isinstance(v, str) and not v.strip()):
             return "http://127.0.0.1:11434"
+
         s = str(v).strip().rstrip("/")
         s = re.sub(r"(?i)localhost", "127.0.0.1", s)
+
         return s
 
 

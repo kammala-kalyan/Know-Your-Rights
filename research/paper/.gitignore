@@ -1,0 +1,5 @@
+# Bundled LaTeX compiler and its package cache (compile.ps1 downloads them again if missing)
+tools/tectonic/
+# LaTeX build logs
+main.log
+main.blg

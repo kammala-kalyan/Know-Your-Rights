@@ -1,5 +1,9 @@
-% All entries were checked against the publisher, ACL Anthology, arXiv or official
-% gazette listing during drafting. Re-check page numbers before camera-ready.
+% Research papers are from 2023 onwards, except three foundational methods that the
+% system implements directly (RAG, BM25, reciprocal rank fusion). Entries were checked
+% against the publisher, ACL Anthology, arXiv or official gazette listing during drafting.
+% Re-check page numbers before camera-ready.
+
+% --- Foundational methods implemented by the system (kept) ---
 
 @inproceedings{lewis2020rag,
   author    = {Patrick Lewis and Ethan Perez and Aleksandra Piktus and Fabio Petroni and Vladimir Karpukhin and Naman Goyal and Heinrich K{\"u}ttler and Mike Lewis and Wen-tau Yih and Tim Rockt{\"a}schel and Sebastian Riedel and Douwe Kiela},
@@ -10,6 +14,25 @@
   year      = {2020}
 }
 
+@article{robertson2009bm25,
+  author  = {Stephen Robertson and Hugo Zaragoza},
+  title   = {The Probabilistic Relevance Framework: {BM25} and Beyond},
+  journal = {Foundations and Trends in Information Retrieval},
+  volume  = {3},
+  number  = {4},
+  pages   = {333--389},
+  year    = {2009}
+}
+
+@inproceedings{cormack2009rrf,
+  author    = {Gordon V. Cormack and Charles L. A. Clarke and Stefan B{\"u}ttcher},
+  title     = {Reciprocal Rank Fusion Outperforms {C}ondorcet and Individual Rank Learning Methods},
+  booktitle = {Proc. 32nd Int. ACM SIGIR Conf. Research and Development in Information Retrieval},
+  pages     = {758--759},
+  year      = {2009}
+}
+
+% --- Hallucination and reliability of legal LLMs ---
 
 @article{dahl2024fictions,
   author  = {Matthew Dahl and Varun Magesh and Mirac Suzgun and Daniel E. Ho},
@@ -33,76 +56,22 @@
   doi     = {10.1111/jels.12413}
 }
 
-@article{robertson2009bm25,
-  author  = {Stephen Robertson and Hugo Zaragoza},
-  title   = {The Probabilistic Relevance Framework: {BM25} and Beyond},
-  journal = {Foundations and Trends in Information Retrieval},
-  volume  = {3},
-  number  = {4},
-  pages   = {333--389},
-  year    = {2009}
-}
+% --- Retrieval-augmented generation and citation grounding ---
 
-@inproceedings{karpukhin2020dpr,
-  author    = {Vladimir Karpukhin and Barlas O{\u{g}}uz and Sewon Min and Patrick Lewis and Ledell Wu and Sergey Edunov and Danqi Chen and Wen-tau Yih},
-  title     = {Dense Passage Retrieval for Open-Domain Question Answering},
-  booktitle = {Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)},
-  pages     = {6769--6781},
-  year      = {2020}
-}
-
-@inproceedings{reimers2019sbert,
-  author    = {Nils Reimers and Iryna Gurevych},
-  title     = {Sentence-{BERT}: Sentence Embeddings using {S}iamese {BERT}-Networks},
-  booktitle = {Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP-IJCNLP)},
-  pages     = {3982--3992},
-  year      = {2019}
-}
-
-@inproceedings{wang2020minilm,
-  author    = {Wenhui Wang and Furu Wei and Li Dong and Hangbo Bao and Nan Yang and Ming Zhou},
-  title     = {{MiniLM}: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  volume    = {33},
-  pages     = {5776--5788},
-  year      = {2020}
-}
-
-
-@inproceedings{nguyen2016msmarco,
-  author    = {Tri Nguyen and Mir Rosenberg and Xia Song and Jianfeng Gao and Saurabh Tiwary and Rangan Majumder and Li Deng},
-  title     = {{MS MARCO}: A Human Generated {MA}chine Reading {CO}mprehension Dataset},
-  booktitle = {Proc. Workshop on Cognitive Computation: Integrating Neural and Symbolic Approaches (CoCo@NIPS)},
-  series    = {CEUR Workshop Proceedings},
-  volume    = {1773},
-  year      = {2016}
-}
-
-@inproceedings{cormack2009rrf,
-  author    = {Gordon V. Cormack and Charles L. A. Clarke and Stefan B{\"u}ttcher},
-  title     = {Reciprocal Rank Fusion Outperforms {C}ondorcet and Individual Rank Learning Methods},
-  booktitle = {Proc. 32nd Int. ACM SIGIR Conf. Research and Development in Information Retrieval},
-  pages     = {758--759},
-  year      = {2009}
-}
-
-@inproceedings{chen2024m3,
-  author    = {Jianlyu Chen and Shitao Xiao and Peitian Zhang and Kun Luo and Defu Lian and Zheng Liu},
-  title     = {{M3-Embedding}: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation},
-  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+@inproceedings{fan2024ragsurvey,
+  author    = {Wenqi Fan and Yujuan Ding and Liangbo Ning and Shijie Wang and Hengyun Li and Dawei Yin and Tat-Seng Chua and Qing Li},
+  title     = {A Survey on {RAG} Meeting {LLMs}: Towards Retrieval-Augmented Large Language Models},
+  booktitle = {Proc. 30th ACM SIGKDD Conf. Knowledge Discovery and Data Mining (KDD)},
+  pages     = {6491--6501},
   year      = {2024}
 }
 
-@article{johnson2019faiss,
-  author  = {Jeff Johnson and Matthijs Douze and Herv{\'e} J{\'e}gou},
-  title   = {Billion-Scale Similarity Search with {GPUs}},
-  journal = {IEEE Transactions on Big Data},
-  volume  = {7},
-  number  = {3},
-  pages   = {535--547},
-  year    = {2021}
+@inproceedings{asai2024selfrag,
+  author    = {Akari Asai and Zeqiu Wu and Yizhong Wang and Avirup Sil and Hannaneh Hajishirzi},
+  title     = {Self-{RAG}: Learning to Retrieve, Generate, and Critique through Self-Reflection},
+  booktitle = {Int. Conf. Learning Representations (ICLR)},
+  year      = {2024}
 }
-
 
 @inproceedings{gao2023alce,
   author    = {Tianyu Gao and Howard Yen and Jiatong Yu and Danqi Chen},
@@ -113,29 +82,66 @@
   doi       = {10.18653/v1/2023.emnlp-main.398}
 }
 
-@inproceedings{asai2024selfrag,
-  author    = {Akari Asai and Zeqiu Wu and Yizhong Wang and Avirup Sil and Hannaneh Hajishirzi},
-  title     = {Self-{RAG}: Learning to Retrieve, Generate, and Critique through Self-Reflection},
-  booktitle = {Int. Conf. Learning Representations (ICLR)},
+@inproceedings{wiratunga2024cbrrag,
+  author    = {Nirmalie Wiratunga and Ramitha Abeyratne and Lasal Jayawardena and Kyle Martin and Stewart Massie and others},
+  title     = {{CBR-RAG}: Case-Based Reasoning for Retrieval Augmented Generation in {LLMs} for Legal Question Answering},
+  booktitle = {Proc. 32nd Int. Conf. Case-Based Reasoning (ICCBR)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
   year      = {2024}
 }
 
-@inproceedings{bhattacharya2019aila,
-  author    = {Paheli Bhattacharya and Kripabandhu Ghosh and Saptarshi Ghosh and Arindam Pal and Parth Mehta and Arnab Bhattacharya and Prasenjit Majumder},
-  title     = {Overview of the {FIRE} 2019 {AILA} Track: Artificial Intelligence for Legal Assistance},
-  booktitle = {Working Notes of FIRE 2019 -- Forum for Information Retrieval Evaluation},
-  series    = {CEUR Workshop Proceedings},
-  volume    = {2517},
-  pages     = {1--12},
-  year      = {2019}
+% --- Retrieval units, hybrid retrieval and reranking ---
+
+@inproceedings{chen2024densex,
+  author    = {Tong Chen and Hongwei Wang and Sihao Chen and Wenhao Yu and Kaixin Ma and Xinran Zhao and Hongming Zhang and Dong Yu},
+  title     = {Dense {X} Retrieval: What Retrieval Granularity Should We Use?},
+  booktitle = {Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {15159--15177},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.emnlp-main.845}
 }
 
-@inproceedings{malik2021ildc,
-  author    = {Vijit Malik and Rishabh Sanjay and Shubham Kumar Nigam and Kripabandhu Ghosh and Shouvik Kumar Guha and Arnab Bhattacharya and Ashutosh Modi},
-  title     = {{ILDC} for {CJPE}: {I}ndian Legal Documents Corpus for Court Judgment Prediction and Explanation},
-  booktitle = {Proc. 59th Annual Meeting of the Association for Computational Linguistics (ACL)},
-  pages     = {4046--4062},
-  year      = {2021}
+% --- Multilingual and Indic retrieval ---
+
+@misc{wang2024me5,
+  author       = {Liang Wang and Nan Yang and Xiaolong Huang and Linjun Yang and Rangan Majumder and Furu Wei},
+  title        = {Multilingual {E5} Text Embeddings: A Technical Report},
+  howpublished = {arXiv:2402.05672},
+  year         = {2024}
+}
+
+@inproceedings{chen2024m3,
+  author    = {Jianlyu Chen and Shitao Xiao and Peitian Zhang and Kun Luo and Defu Lian and Zheng Liu},
+  title     = {{M3-Embedding}: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  year      = {2024}
+}
+
+@inproceedings{chirkova2024mrag,
+  author    = {Nadezhda Chirkova and David Rau and Herv{\'e} D{\'e}jean and Thibault Formal and St{\'e}phane Clinchant and Vassilina Nikoulina},
+  title     = {Retrieval-Augmented Generation in Multilingual Settings},
+  booktitle = {Proc. 1st Workshop on Towards Knowledgeable Language Models (KnowLLM)},
+  pages     = {177--188},
+  year      = {2024}
+}
+
+@article{gala2023indictrans2,
+  author  = {Jay Gala and Pranjal A. Chitale and Raghavan AK and Varun Gumma and Sumanth Doddapaneni and Aswanth Kumar and Janki Nawale and Anupama Sujatha and Ratish Puduppully and Vivek Raghavan and Pratyush Kumar and Mitesh M. Khapra and Raj Dabre and Anoop Kunchukuttan},
+  title   = {{IndicTrans2}: Towards High-Quality and Accessible Machine Translation Models for all 22 Scheduled {I}ndian Languages},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2023}
+}
+
+% --- Indian legal NLP ---
+
+@inproceedings{vats2023llmlsp,
+  author    = {Shaurya Vats and Atharva Zope and Somsubhra De and Anurag Sharma and Upal Bhattacharya and Shubham Kumar Nigam and others},
+  title     = {{LLMs} -- the Good, the Bad or the Indispensable?: A Use Case on Legal Statute Prediction and Legal Judgment Prediction on {I}ndian Court Cases},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  pages     = {12451--12474},
+  year      = {2023},
+  doi       = {10.18653/v1/2023.findings-emnlp.831}
 }
 
 @inproceedings{joshi2024iltur,
@@ -147,21 +153,43 @@
   doi       = {10.18653/v1/2024.acl-long.618}
 }
 
-@inproceedings{guha2023legalbench,
-  author    = {Neel Guha and Julian Nyarko and Daniel E. Ho and Christopher R{\'e} and others},
-  title     = {{LegalBench}: A Collaboratively Built Benchmark for Measuring Legal Reasoning in Large Language Models},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
-  year      = {2023}
+@inproceedings{shukla2025nyaygraph,
+  author    = {Siddharth Shukla and Tanuj Tyagi and Abhay Singh Bisht and Ashish Sharma and Basant Agarwal},
+  title     = {{NyayGraph}: A Knowledge Graph Enhanced Approach for Legal Statute Identification in {I}ndian Law},
+  booktitle = {Proc. Natural Legal Language Processing Workshop (NLLP)},
+  pages     = {147--156},
+  year      = {2025}
 }
 
+% --- Abstention and OCR robustness ---
 
-@inproceedings{es2024ragas,
-  author    = {Shahul Es and Jithin James and Luis Espinosa-Anke and Steven Schockaert},
-  title     = {{RAGAS}: Automated Evaluation of Retrieval Augmented Generation},
-  booktitle = {Proc. 18th Conf. European Chapter of the ACL: System Demonstrations},
-  pages     = {150--158},
-  year      = {2024}
+@article{wen2025abstention,
+  author  = {Bingbing Wen and Jihan Yao and Shangbin Feng and Chenjun Xu and Yulia Tsvetkov and Bill Howe and Lucy Lu Wang},
+  title   = {Know Your Limits: A Survey of Abstention in Large Language Models},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume  = {13},
+  pages   = {529--556},
+  year    = {2025},
+  doi     = {10.1162/tacl_a_00754}
 }
+
+@inproceedings{zhang2025ohrbench,
+  author    = {Junyuan Zhang and Qintong Zhang and Bin Wang and Linke Ouyang and Zichen Wen and Ying Li and others},
+  title     = {{OCR} Hinders {RAG}: Evaluating the Cascading Impact of {OCR} on Retrieval-Augmented Generation},
+  booktitle = {Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV)},
+  year      = {2025}
+}
+
+% --- Models used ---
+
+@misc{jiang2023mistral,
+  author       = {Albert Q. Jiang and Alexandre Sablayrolles and Arthur Mensch and Chris Bamford and Devendra Singh Chaplot and others},
+  title        = {Mistral {7B}},
+  howpublished = {arXiv:2310.06825},
+  year         = {2023}
+}
+
+% --- Statutes (primary legal sources, not research papers) ---
 
 @misc{bns2023,
   author       = {{Government of India}},
@@ -182,32 +210,4 @@
   title        = {The {B}haratiya {S}akshya {A}dhiniyam, 2023 ({A}ct No. 47 of 2023)},
   howpublished = {The Gazette of India, Extraordinary, Part II, Sec. 1},
   year         = {2023}
-}
-
-
-
-
-@inproceedings{fan2024ragsurvey,
-  author    = {Wenqi Fan and Yujuan Ding and Liangbo Ning and Shijie Wang and Hengyun Li and Dawei Yin and Tat-Seng Chua and Qing Li},
-  title     = {A Survey on {RAG} Meeting {LLMs}: Towards Retrieval-Augmented Large Language Models},
-  booktitle = {Proc. 30th ACM SIGKDD Conf. Knowledge Discovery and Data Mining (KDD)},
-  pages     = {6491--6501},
-  year      = {2024}
-}
-
-@book{lin2021ranking,
-  author    = {Jimmy Lin and Rodrigo Nogueira and Andrew Yates},
-  title     = {Pretrained Transformers for Text Ranking: {BERT} and Beyond},
-  series    = {Synthesis Lectures on Human Language Technologies},
-  volume    = {53},
-  publisher = {Morgan \& Claypool},
-  year      = {2021},
-  doi       = {10.2200/S01123ED1V01Y202108HLT053}
-}
-
-@article{gala2023indictrans2,
-  author  = {Jay Gala and Pranjal A. Chitale and Raghavan AK and Varun Gumma and Sumanth Doddapaneni and Aswanth Kumar and Janki Nawale and Anupama Sujatha and Ratish Puduppully and Vivek Raghavan and Pratyush Kumar and Mitesh M. Khapra and Raj Dabre and Anoop Kunchukuttan},
-  title   = {{IndicTrans2}: Towards High-Quality and Accessible Machine Translation Models for all 22 Scheduled {I}ndian Languages},
-  journal = {Transactions on Machine Learning Research},
-  year    = {2023}
 }

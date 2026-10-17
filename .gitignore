@@ -98,3 +98,30 @@ ollama_list.txt
 # =========================
 app/data/faiss_db/
 app/data/qdrant_db/
+
+# Evaluation artifacts (rebuild with eval/build_index.py)
+# LaTeX build files
+
+# --- Generated data (rebuild with the scripts; see README) ---
+app/data/faiss_db*/
+app/data/qdrant_db/
+research/eval/indexes/
+research/eval/ocr/set/
+research/eval/ocr/*.log
+research/eval/results/*.log
+research/eval/status.json
+research/eval/*.log
+research/eval/q1.json
+research/eval/te_test.txt
+
+# --- LaTeX build files ---
+research/paper/*.log
+research/paper/*.blg
+research/paper/*.aux
+research/paper/*.out
+
+# --- Local environments, backups, caches ---
+venv-stale/
+.env.bak*
+*.bak
+__pycache__/

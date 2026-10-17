@@ -1,0 +1,11 @@
+# Separate environment for the IndicTrans2 translation worker
+# (app/services/translation_worker.py). IndicTrans2's released code needs transformers 4.x.
+#   python -m venv translation-env
+#   translation-env\Scripts\pip install -r requirements-translation.txt
+# then set TRANSLATION_PYTHON=translation-env/Scripts/python.exe in .env
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.1
+transformers==4.46.3
+sentencepiece>=0.2
+indic-nlp-library>=0.92
+numpy<2

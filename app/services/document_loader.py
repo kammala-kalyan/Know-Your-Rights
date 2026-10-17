@@ -25,7 +25,9 @@ from docx import Document
 
 import fitz  # PyMuPDF
 
+from app.core.config import settings
 from app.services.ocr_service import ocr_image, ocr_pdf_if_needed
+from app.services.statute_chunker import chunk_statute
 
 
 # Word-based chunking (requirements: 500 words, 100 overlap; keep between 300–800)
@@ -41,6 +43,53 @@ class DocChunk:
     domain: str
     source: str
     text: str
+    act: str = ""
+    section: str = ""
+
+
+# Short act names used in citations such as [BNS s.303]
+_ACT_NAMES = (
+    ("special marriage", "SMA"),
+    ("code on wages", "COW"),
+    ("social security", "COSS"),
+    ("industrial relations", "IRC"),
+    ("data protection", "DPDP"),
+    ("karnataka rent", "KRA"),
+    ("model_tenancy", "MTA"),
+    ("model tenancy", "MTA"),
+    ("senior citizens", "MWPSC"),
+    ("scheduled castes", "SCST"),
+    ("real estate", "RERA"),
+    ("protection of civil rights", "PCRA"),
+    ("sakshya", "BSA"),
+    ("contract", "ICA"),
+    ("transfer", "TPA"),
+    ("negotiable", "NIA"),
+    ("hindu succession", "HSA"),
+    ("marriage", "HMA"),
+    ("legal services", "LSAA"),
+    ("right to information", "RTI"),
+    ("bharatiya nagarik suraksha", "BNSS"),
+    ("bns", "BNS"),
+    ("evidence act", "IEA"),
+    ("consumer protection", "CPA"),
+    ("information technology", "ITA"),
+    ("motor vehicles", "MVA"),
+    ("protection of children", "POCSO"),
+    ("protection of women from domestic", "DVA"),
+    ("sexual harassment of women", "POSH"),
+    ("constituition", "CONST"),
+    ("constitution", "CONST"),
+)
+_STATUTE_DOMAINS = {"criminal_law", "special_laws", "citizen_rights"}
+
+
+def act_code(filename: str) -> str:
+    low = filename.lower()
+    for key, code in _ACT_NAMES:
+        if key in low:
+            return code
+    return ""
 
 
 _SUPPORTED_EXTS = {
@@ -432,6 +481,7 @@ def _split_document_text(text: str) -> list[str]:
 
 def load_data_dir_chunks(
     data_dir: Path,
+    exclude: tuple[str, ...] = (),
 ) -> list[DocChunk]:
     """
     Recursively loads all supported files from data_dir and returns a flat list of chunks.
@@ -440,10 +490,16 @@ def load_data_dir_chunks(
       - domain: parent folder name
       - source: file name
       - text: chunk text
+
+    Files whose name contains any string in ``exclude`` (case-insensitive) are skipped,
+    e.g. a repealed Act that a newer Act replaces.
     """
     chunks: list[DocChunk] = []
+    exclude_low = tuple(e.lower() for e in exclude)
 
     for path in iter_supported_files(data_dir):
+        if any(e in path.name.lower() for e in exclude_low):
+            continue
         text = read_file_text(path)
 
         domain = _domain_for_file(
@@ -452,6 +508,26 @@ def load_data_dir_chunks(
         )
 
         source = path.name
+
+        code = act_code(source)
+        if (
+            settings.chunking_mode == "statute"
+            and path.suffix.lower() == ".pdf"
+            and code
+        ):
+            sec_chunks = chunk_statute(text)
+            if sec_chunks:
+                for sc in sec_chunks:
+                    chunks.append(
+                        DocChunk(
+                            domain=domain,
+                            source=source,
+                            text=f"[{code} s.{sc.section}] {sc.text}",
+                            act=code,
+                            section=sc.section,
+                        )
+                    )
+                continue
 
         for piece in _split_document_text(text):
             piece = piece.strip()

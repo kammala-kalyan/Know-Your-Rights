@@ -1,0 +1,445 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric,backgrounds,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% Every value not yet produced by the evaluation scripts is wrapped in \PEND{}.
+% It prints in red. Before submission: grep for PEND; the count must be zero.
+\newcommand{\PEND}[1]{\textcolor{red}{[#1]}}
+\newcommand{\cmark}{$\checkmark$}
+\newcommand{\xmark}{--}
+
+\begin{document}
+
+\title{An OCR-Integrated Multilingual Retrieval-Augmented Generation System for Situational Legal Awareness and Accessible Legal Information}
+
+\author{\IEEEauthorblockN{Kondasani Sarayu}
+\IEEEauthorblockA{\textit{Department of CSE (Data Science)} \\
+\textit{Dayananda Sagar University}\\
+Bangalore, India \\
+sarayukondasani@gmail.com}
+\and
+\IEEEauthorblockN{Kammala Kalyan}
+\IEEEauthorblockA{\textit{Department of CSE (Data Science)} \\
+\textit{Dayananda Sagar University}\\
+Bangalore, India \\
+k.kalyan0925@gmail.com}
+\and
+\IEEEauthorblockN{Bhumika Damodar Moger}
+\IEEEauthorblockA{\textit{Department of CSE (Data Science)} \\
+\textit{Dayananda Sagar University}\\
+Bangalore, India \\
+bhumikamoger16@gmail.com}
+\and
+\IEEEauthorblockN{U. Pavan Kumar}
+\IEEEauthorblockA{\textit{Associate Professor} \\
+\textit{Department of CSE (Data Science)} \\
+\textit{Dayananda Sagar University}\\
+Bangalore, India \\
+drpavankumaru-ds@dsu.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Citizens who face a legal problem in India must navigate long statutes written in English, while most of them think and speak in another language. General-purpose language models answer such questions fluently but often cite repealed or non-existent provisions. We present a locally hosted, OCR-integrated retrieval-augmented generation (RAG) system over nine central Acts and the Constitution of India that (i) splits statutes into section-level units with a parser robust to contents pages, comparison tables and footnotes, (ii) fuses dense and BM25 retrieval, (iii) accepts questions in seven languages through a compact multilingual embedder and reranker, and (iv) requires every legal statement to cite a section that is verified against the retrieved evidence, abstaining when retrieval confidence is low. We evaluated the system on an author-constructed set of 58 answerable and 15 out-of-corpus questions, with a 30-question subset translated into Hindi, Telugu, Tamil, Kannada, Bengali and Marathi. Section-aware chunking alone raised Recall@5 from 0.534 to 0.724 and MRR@10 from 0.400 to 0.571 over the original window-based system (paired bootstrap $p<0.01$). On questions in six Indian languages the original pipeline retrieved nothing (Recall@5 0.000), whereas the multilingual configuration reached 0.583--0.667, about 89\% of its English level; translating the question into English first raised this to 0.708--0.833 and made the abstention gate decline 28 of 36 out-of-corpus questions instead of 14. On 372 rendered images, the integrated OCR transcribed short printed questions in all seven languages almost perfectly (character error rate at most 1.3\%), but on photo-like statute pages it reached 18.6\% and produced fluent wrong substitutions such as altered section numbers. For the section-aware hybrid configuration, a score threshold calibrated on a development split declined all ten out-of-corpus test questions, at the cost of also declining one third of answerable ones. With retrieval, Mistral 7B cited the gold section in 70\% of answerable test questions against 0\% without it, and 93\% of its citations were supported by the retrieved evidence. The whole system runs on a 16\,GB laptop without any cloud service.
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, legal information retrieval, Indian law, multilingual retrieval, citation verification, abstention
+\end{IEEEkeywords}
+
+% ===========================================================================
+\section{Introduction}
+
+India replaced its colonial-era criminal codes in July 2024 with the Bharatiya Nyaya Sanhita (BNS), the Bharatiya Nagarik Suraksha Sanhita (BNSS) and the Bharatiya Sakshya Adhiniyam (BSA)~\cite{bns2023,bnss2023,bsa2023}. Section numbers that lawyers and citizens had known for decades changed overnight: theft, for instance, moved from Section 379 of the Indian Penal Code (IPC) to Section 303 of the BNS. At the same time, most people who need to know their rights read these statutes, if at all, in a second language. Large language models (LLMs) appear to offer a remedy, since they answer legal questions in plain language and in many languages.
+
+The difficulty is that LLMs are unreliable legal sources. Dahl \emph{et al.} found that general-purpose models hallucinate in at least 58\% of answers to verifiable questions about United States case law~\cite{dahl2024fictions}, and even commercial retrieval-augmented legal research tools hallucinated in 17--33\% of queries~\cite{magesh2025halluc}. For Indian statutory law the risk is sharper: a model trained before 2024 cites the repealed codes by default, and a lay user cannot tell an outdated or invented section from a real one. Without a system that ties every legal statement to a verifiable current provision, and that refuses to answer when the law it holds does not cover the question, an assistant can mislead exactly the users least able to check it.
+
+Retrieval-augmented generation (RAG)~\cite{lewis2020rag} grounds an answer in retrieved text, but four questions remain open for statutory legal awareness in India. First, it is not known how much the \emph{unit} of retrieval matters: generic RAG pipelines cut documents into fixed-size windows, whereas statutes are organised into numbered sections. Second, it is not known how well open, locally runnable multilingual retrievers serve lay questions in Indian languages against an English-only statute corpus. Third, it is not known whether citations produced by a small local model can be checked automatically so that unsupported ones are flagged. Fourth, legal information often reaches people as scanned or photographed paper, and it is not known how much the errors of an open Indic OCR model degrade downstream retrieval.
+
+This paper addresses these questions with an OCR-integrated multilingual RAG system for situational legal awareness, built from open models and running on a consumer laptop. Users describe their situation in their own language or upload the document they have received, including scanned or photographed papers, and receive an answer grounded in the relevant statutory sections. Our contributions are:
+\begin{enumerate}
+\item A section-aware statute parser that recovers section boundaries from noisy statute PDFs by selecting the longest consistent numbering chain, and evidence that section-level units improve retrieval significantly over 500-word windows.
+\item A seven-language retrieval evaluation of the pipeline with monolingual and multilingual encoders.
+\item A citation-verification and calibrated-abstention layer that checks every cited section against the retrieved evidence and declines out-of-corpus questions.
+\item An OCR evaluation on 372 rendered and degraded images (statute pages and questions in seven languages) that measures character error and its effect on retrieval.
+\item An author-constructed test set of 73 English questions with section-level gold labels and 180 machine-translated questions, released with the evaluation code.
+\end{enumerate}
+
+% ===========================================================================
+\section{Related Work}
+
+\textbf{Hallucination in legal LLMs.} Dahl \emph{et al.}~\cite{dahl2024fictions} profile legal hallucinations and show that models also accept users' false legal premises. Magesh \emph{et al.}~\cite{magesh2025halluc} show that retrieval reduces but does not remove hallucination in commercial legal tools, which motivates verification on top of retrieval rather than retrieval alone.
+
+\textbf{Retrieval-augmented generation.} RAG~\cite{lewis2020rag} conditions generation on retrieved passages; Fan \emph{et al.}~\cite{fan2024ragsurvey} survey later variants. Self-RAG~\cite{asai2024selfrag} trains a model to decide when to retrieve and to critique its own output, and ALCE~\cite{gao2023alce} evaluates whether generated citations support the statements they accompany. We follow the citation-quality perspective of ALCE but use a deterministic check that needs no extra model, which suits a resource-constrained deployment.
+
+\textbf{Retrieval models.} BM25~\cite{robertson2009bm25} remains a strong lexical baseline. Dense retrievers~\cite{karpukhin2020dpr} and sentence encoders such as Sentence-BERT~\cite{reimers2019sbert} with distilled MiniLM backbones~\cite{wang2020minilm} capture paraphrase. Cross-encoder rerankers trained on MS MARCO~\cite{nguyen2016msmarco,lin2021ranking} and its machine-translated multilingual version mMARCO rescore candidates jointly with the query. Reciprocal rank fusion (RRF)~\cite{cormack2009rrf} combines rankings without score calibration. BGE-M3~\cite{chen2024m3} and the multilingual E5 family are multilingual encoders; FAISS~\cite{johnson2019faiss} provides vector search.
+
+\textbf{Indian legal NLP.} The FIRE 2019 AILA track~\cite{bhattacharya2019aila} introduced retrieval of relevant statutes for factual situations under the then-current codes. ILDC~\cite{malik2021ildc} targets judgment prediction, and IL-TUR~\cite{joshi2024iltur} benchmarks understanding and reasoning tasks in English, Hindi and nine other Indian languages. Table~\ref{tab:gap} positions this work: none of the prior efforts combines statute retrieval under the 2023 codes, multilingual lay questions, verified citations, abstention and local deployment.
+
+\begin{table}[t]
+\caption{Positioning against related work}
+\label{tab:gap}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Work & \makecell{Indian\\statutes} & \makecell{2023\\codes} & \makecell{Multi-\\lingual} & \makecell{Cited\\answers} & \makecell{Abst-\\ention} & Local \\
+\midrule
+AILA 2019~\cite{bhattacharya2019aila} & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+IL-TUR~\cite{joshi2024iltur} & \cmark & \xmark & \cmark & \xmark & \xmark & -- \\
+ALCE~\cite{gao2023alce} & \xmark & \xmark & \xmark & \cmark & \xmark & -- \\
+Self-RAG~\cite{asai2024selfrag} & \xmark & \xmark & \xmark & \cmark & \cmark & -- \\
+Legal RAG tools~\cite{magesh2025halluc} & \xmark & \xmark & \xmark & \cmark & \xmark & \xmark \\
+\textbf{This work} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Problem Statement}
+
+Let $\mathcal{C}$ be a corpus of statutes, each a sequence of sections $s=(a,n,t)$ with act $a$, section number $n$ and text $t$. A user asks a question $q$ in language $\ell\in\{\text{en, hi, te, ta, kn, bn, mr}\}$ describing a situation. The system must return either (a) an answer $y$ in language $\ell$ whose legal statements each carry a citation $(a,n)$, or (b) an abstention when $\mathcal{C}$ does not govern $q$. We impose four requirements: \textbf{(R1) grounding}, every citation in $y$ refers to a retrieved section; \textbf{(R2) cross-language coverage}, retrieval quality should not collapse when $\ell\neq\text{en}$ although $\mathcal{C}$ is in English; \textbf{(R3) abstention}, questions outside $\mathcal{C}$ are declined rather than answered from model memory; and \textbf{(R4) local operation}, all models run on a consumer laptop so user documents never leave the device. R1 is measured by the share of citations supported by retrieved context, R2 by section-level Recall@5, MRR@10 and nDCG@10 per language, and R3 by abstention precision and recall (Section~\ref{sec:setup}).
+
+% ===========================================================================
+\section{Proposed Methodology}
+
+Fig.~\ref{fig:arch} gives the overall design; the four enhancements E1--E4 evaluated in this paper are described below.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, minimum width=19mm, inner sep=3pt, fill=white},
+  hl/.style={box, fill=blue!8, draw=blue!60!black, thick},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum width=20mm, minimum height=11mm, fill=gray!10},
+  dec/.style={draw, diamond, aspect=2.2, align=center, inner sep=1pt, fill=orange!10},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lane/.style={draw=gray!60, dashed, rounded corners=4pt, inner sep=5pt}]
+% ingestion lane
+\node[box] (src) {Statute PDFs\\user uploads\\(PDF/DOCX/TXT/IMG)};
+\node[box, right=5mm of src] (ext) {Text extraction\\PyMuPDF, python-docx};
+\node[box, below=3mm of ext] (ocr) {IndicOCR\\(scans, images)};
+\node[hl, right=5mm of ext] (parse) {\textbf{E2} Section-aware\\statute parser};
+\node[box, right=5mm of parse] (emb) {Passage embedding\\(MiniLM / m-E5)};
+\node[store, right=5mm of emb] (idx) {FAISS +\\BM25 index\\+ metadata};
+\draw[arr] (src) -- (ext); \draw[arr] (ext) -- (parse); \draw[arr] (parse) -- (emb); \draw[arr] (emb) -- (idx);
+\draw[arr] (src.south) |- (ocr.west); \draw[arr] (ocr.east) -| ($(parse.south west)!0.3!(parse.south)$);
+% query lane
+\node[box, below=24mm of src] (q) {Question\\(7 languages)};
+\node[hl, right=5mm of q] (ret) {\textbf{E1/E3} Dense +\\BM25, RRF fusion};
+\node[box, right=5mm of ret] (rr) {Cross-encoder\\rerank (top 20$\to$5)};
+\node[dec, right=4mm of rr] (gate) {\textbf{E4}\\$s_{\max}\ge\tau$?};
+\node[box, right=4mm of gate] (llm) {Local LLM\\Mistral 7B\\(Ollama)};
+\node[hl, right=5mm of llm] (ver) {\textbf{E4} Citation\\verification};
+\node[hl, below=6mm of ver] (tr) {\textbf{E1} IndicTrans2\\(non-English)};
+\node[box, left=5mm of tr, fill=green!8] (out) {Five-part answer\\+ sources + flags};
+\node[box, below=6mm of gate, fill=red!6] (abs) {Abstain:\\``not found in\\legal documents''};
+\draw[arr] (q) -- (ret); \draw[arr] (ret) -- (rr); \draw[arr] (rr) -- (gate);
+\draw[arr] (gate) -- node[above]{yes} (llm); \draw[arr] (gate) -- node[right]{no} (abs);
+\draw[arr] (llm) -- (ver); \draw[arr] (ver) -- (tr); \draw[arr] (tr) -- (out);
+\draw[arr, dashed] (idx.south) |- ($(ret.north)+(0,5mm)$) -- (ret.north);
+\begin{scope}[on background layer]
+\node[lane, fit=(src)(ext)(ocr)(parse)(emb)(idx), label={[anchor=north west, font=\scriptsize\itshape]north west:Ingestion (offline)}] {};
+\node[lane, fit=(q)(ret)(rr)(gate)(llm)(ver)(tr)(out)(abs), label={[anchor=north west, font=\scriptsize\itshape]north west:Query (online)}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Architecture of the proposed system. Shaded boxes are the enhancements described in this paper: E1 multilingual retrieval and answer translation, E2 section-aware parsing, E3 hybrid fusion, E4 abstention gate and citation verification.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{E2: Section-Aware Statute Parsing}
+Statute PDFs mix a table of contents, amendment footnotes (``1. Subs. by Act 7 of 2017\ldots''), page numbers and, in the BNS file, a full IPC-to-BNS comparison table, all of which contain lines that begin like a section (``303. Theft.''). A greedy scan therefore mis-segments. Our parser (Fig.~\ref{fig:parser}) proceeds in four steps.
+
+\begin{enumerate}
+\item \emph{Candidates.} Every line matching \texttt{<number>[letter]. text}, optionally prefixed by a footnote marker such as \texttt{1[}, becomes a candidate $c_i=(n_i,\sigma_i,\lambda_i)$ with number $n_i$, letter suffix $\sigma_i$ and line index $\lambda_i$.
+\item \emph{Chains.} $c_j$ may follow $c_i$ if $n_i<n_j\le n_i+3$ (allowing omitted sections) or if $n_j=n_i$ and $\sigma_j>\sigma_i$ (inserted sections such as 66C). Dynamic programming finds the longest chain; chains are extracted repeatedly until the longest remaining chain has fewer than ten members.
+\item \emph{Body selection.} The chain whose sections carry the most words is the statute body; other chains (contents pages, comparison tables) only fill gaps inside the body's number range. Where headings share a line with the text and an em-dash (``14. Equality before law.---''), a stricter pattern is also tried and the reading with more sections is kept.
+\item \emph{Chunks.} Each section becomes one chunk prefixed with its label, e.g. \texttt{[BNS s.304]}; sections longer than 500 words are split into overlapping windows that keep the label.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  st/.style={draw, rounded corners=2pt, align=center, text width=17mm, minimum height=9mm, fill=blue!6},
+  arr/.style={-{Latex[length=1.6mm]}, thick}]
+\node[st] (a) {Raw PDF text\\lines};
+\node[st, right=3mm of a] (b) {Section-start\\candidates\\$(n,\sigma,\lambda)$};
+\node[st, right=3mm of b] (c) {Longest valid\\numbering\\chains (DP)};
+\node[st, right=3mm of c] (d) {Body chain\\+ gap filling};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\node[st, fill=green!8, below=4mm of d] (e) {Labelled section\\chunks\\{[BNS s.304]}};
+\draw[arr] (d)--(e);
+\end{tikzpicture}
+\caption{Section-aware parsing (E2). Competing numbering chains from contents pages and comparison tables are separated from the statute body.}
+\label{fig:parser}
+\end{figure}
+
+\subsection{E3: Hybrid Retrieval}
+For a query $q$ we retrieve the top 50 chunks by cosine similarity of normalised embeddings and the top 50 by BM25~\cite{robertson2009bm25}, and fuse them with RRF~\cite{cormack2009rrf}:
+\begin{equation}
+\mathrm{RRF}(d)=\sum_{r\in\{\text{dense},\text{BM25}\}}\frac{1}{k+\mathrm{rank}_r(d)},\qquad k=60.
+\end{equation}
+The top 20 fused candidates are rescored by a cross-encoder and the top five form the context. A non-English query produces no lexical matches against the English corpus, so the fusion then reduces to dense retrieval.
+
+\subsection{E1: Multilingual Retrieval and Answers}
+For $\ell\neq\text{en}$, a multilingual encoder (multilingual-E5-small) and a cross-encoder fine-tuned on the multilingual mMARCO data score the original question directly against the English sections, so no translation step is needed before retrieval. In the pivot variant (D3+P), IndicTrans2~\cite{gala2023indictrans2} also translates the question into English; candidates retrieved with the original and the English question are merged and reranked against the English question, the abstention threshold is applied to these English scores, and the LLM receives the English question. For the answer, we first instructed the 7B LLM to reply in the user's language; for Hindi it produced repetitive text and stated a wrong punishment for murder, so the system instead detects the question's script, lets the LLM answer in English, verifies the citations on the English text, and translates the answer line by line with IndicTrans2~\cite{gala2023indictrans2}. Section headings, list markers and citation tags such as \texttt{[BNS s.103]} are held out of translation and re-attached, so the verified citations survive unchanged, and the English original remains available to the user.
+
+\subsection{E4: Abstention and Citation Verification}
+Before generation, the system abstains with a fixed message when the top reranker score $s_{\max}$ falls below a threshold $\tau$; $\tau$ is chosen on the development split to maximise balanced accuracy between answering answerable and declining out-of-corpus questions, and is then frozen. The generation prompt requires each legal statement to carry a citation \texttt{[ACT s.N]} copied from the context headers. After generation, a regular expression extracts all citations, and each is checked against the set $\mathcal{R}=\{(a,n)\}$ of retrieved sections; citations outside $\mathcal{R}$ are flagged in the interface.
+
+
+
+% ===========================================================================
+\section{Implementation}
+
+The back end is Python with FastAPI; embeddings use sentence-transformers, BM25 uses \texttt{rank\_bm25}, and generation uses Mistral 7B\footnote{\url{https://ollama.com/library/mistral}} (Q4\_K\_M quantisation) served by Ollama. The original embedder is \texttt{all-MiniLM-L6-v2} (384 dimensions)~\cite{reimers2019sbert,wang2020minilm} with the \texttt{ms-marco-MiniLM-L-6-v2} cross-encoder~\cite{nguyen2016msmarco}; the multilingual configuration uses \texttt{multilingual-e5-small}\footnote{\url{https://huggingface.co/intfloat/multilingual-e5-small}} (384 dimensions, with the \texttt{query:}/\texttt{passage:} prefixes the model requires) and the \texttt{mmarco-mMiniLMv2-L12-H384-v1} cross-encoder\footnote{\url{https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1}}. We first attempted the larger BGE-M3~\cite{chen2024m3}, but indexing the corpus exhausted the laptop's memory twice, so the compact models were used throughout. User uploads are converted with PyMuPDF and python-docx, and images or PDFs with fewer than 50 extractable characters go to IndicOCR\footnote{\url{https://huggingface.co/bodhan-ai/indic-ocr} (Bodhan AI and AI4Bharat, Indic Open Model License v1.0).} at 200\,dpi, a two-stage open model that detects and orders layout blocks (33M parameters) and transcribes each block with a 0.8B-parameter vision-language recogniser covering English and 22 Indian languages; extracted text joins the same index under the domain \texttt{user\_upload}. A React front end shows the five-part answer, the English reading of the question, the verified citations and, for out-of-corpus questions, a localized notice (Fig.~\ref{fig:ui}). All experiments ran on a laptop with an Intel Core i5-12450H CPU, 16\,GB RAM and an NVIDIA RTX 3050 Laptop GPU with 4\,GB VRAM; embedding and reranking ran on the CPU, IndicOCR ran on the GPU (it took about 85\,s per short image on the CPU and about 4\,s on the GPU), and Ollama split the 4.4\,GB Mistral model between GPU and CPU. The distilled 200M-parameter English-to-Indic IndicTrans2 model~\cite{gala2023indictrans2} runs on the CPU as a persistent worker process in its own Python environment, because its released code targets an older version of the transformers library; its internal Devanagari output is transliterated back to Telugu, Tamil, Kannada and Bengali script, and translating an answer took about 3--35\,s.
+
+Table~\ref{tab:corpus} summarises the corpus. The parser recovered every numbered section of the BNS, BNSS, Consumer Protection Act, Domestic Violence Act and POSH Act, but only 188 articles of the Constitution, whose schedules and amendment notes defeat the numbering heuristics. Three corpus defects surfaced during parsing (Section~\ref{sec:discussion}): the file labelled as the Protection of Civil Rights Act is a 2017 ministry implementation report rather than the Act, and was therefore window-chunked; the Indian Evidence Act, 1872 has been repealed by the BSA; and the Motor Vehicles Act text appears to carry pre-2019 penalty amounts. After the evaluation, the deployed system was extended to 27 Acts (including the BSA, which replaces the repealed Evidence Act, and labour, tenancy and family laws) and gained LLM query rewriting and an LLM relevance check; all reported experiments use the original corpus and pipeline.
+
+\begin{table}[t]
+\caption{Corpus after section-aware parsing}
+\label{tab:corpus}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lrrr@{}}
+\toprule
+Act (code) & Sections & Highest no. & Chunks \\
+\midrule
+Bharatiya Nyaya Sanhita, 2023 (BNS) & 375 & 358 & 416 \\
+Bharatiya Nagarik Suraksha Sanhita (BNSS) & 531 & 531 & 564 \\
+Indian Evidence Act, 1872 (IEA)$^\dagger$ & 184 & 167 & 199 \\
+Consumer Protection Act, 2019 (CPA) & 107 & 107 & 125 \\
+Information Technology Act, 2000 (ITA) & 124 & 94 & 130 \\
+Motor Vehicles Act, 1988 (MVA) & 223 & 217 & 262 \\
+POCSO Act, 2012 & 47 & 46 & 49 \\
+Domestic Violence Act, 2005 (DVA) & 37 & 37 & 38 \\
+POSH Act, 2013 & 30 & 30 & 31 \\
+Constitution of India (CONST) & 188 & 244 & 266 \\
+PCR report + 9 FAQ files (windows) & -- & -- & 46 \\
+\midrule
+Total & & & 2126 \\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize Sections include lettered ones (e.g. 66C). $^\dagger$Repealed by the BSA, 2023.}
+\end{tabular}}
+\end{table}
+
+% ===========================================================================
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.505\textwidth}\centering
+\includegraphics[height=5.2cm,width=\linewidth,keepaspectratio]{figs/ui_answer_kn.png}\par\vspace{1pt}
+{\footnotesize (a) Rental-deposit question in Kannada: answer translated by IndicTrans2, citing [MTA s.24] and [KRA s.27].}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.475\textwidth}\centering
+\includegraphics[height=5.2cm,width=\linewidth,keepaspectratio]{figs/ui_abstain_kn.png}\par\vspace{1pt}
+{\footnotesize (b) Patent question in Kannada, outside the corpus: the system declines with a Kannada notice.}
+\end{minipage}
+\caption{Screenshots of the deployed web interface (corpus extended after the evaluation, see Section~\ref{sec:setup}).}
+\label{fig:ui}
+\end{figure*}
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Test set.} We wrote 58 lay-language questions describing situations in eight legal areas (criminal offences 19, criminal procedure 9, women and child protection 9, traffic 6, cyber 5, consumer 4, evidence 4, constitutional rights 2). Each has one gold section, chosen by locating the governing provision in the parsed corpus and reading its text, plus one to three key facts paraphrased from that text. We added 15 questions on topics the corpus does not govern (income tax, divorce, patents, GST, adoption and others). Every third answerable question and five out-of-corpus questions form a development split used only to calibrate $\tau$; the rest form the test split. A parallel subset of 30 questions (24 answerable, 6 out-of-corpus) was machine-translated into six languages by an LLM. The labels have not been reviewed by a legal expert and the translations have not been reviewed by native speakers (Section~\ref{sec:discussion}).
+
+
+
+\textbf{OCR set.} To evaluate the OCR component without hand transcription, we rendered 12 pages from six Acts of the corpus (two each from the BNS, BNSS, CPA, ITA, MVA and POCSO Act) at 200\,dpi, using each PDF's own text layer as ground truth, in three conditions: clean, scan-like (1$^\circ$ skew, blur, sensor noise, JPEG quality 60) and phone-photo-like (half resolution, 2.5$^\circ$ skew, uneven lighting, blur, JPEG quality 40). We also rendered the 24 answerable parallel questions in all seven languages as printed text, clean and photo-like, with HarfBuzz shaping so that Indic conjuncts are correct, giving 372 images. We report character and word error rate (CER, WER), an order-insensitive word recall, and the Recall@5 of D3 when the OCR output replaces the typed question. The images are synthetic, which Section~\ref{sec:discussion} discusses.
+
+\textbf{Relevance.} Window chunks carry no section labels, so relevance is defined by text coverage and all chunkings are scored identically: a retrieved chunk covers a gold section if at least half of the word 6-grams in the first 100 words of the section occur in the chunk.
+
+\textbf{Metrics.} Recall@5 is the share of gold sections covered within the top five chunks; MRR@10 and nDCG@10 use binary gains and credit each gold section once. We report means with 95\% bootstrap confidence intervals and compare configurations with a two-sided paired bootstrap test (5000 resamples). For generation we report automatic, reproducible checks only: whether the gold section is cited, the share of citations that exist in the corpus and that are supported by the retrieved context, mentions of the repealed IPC or CrPC, and the share of out-of-corpus questions declined.
+
+\textbf{Configurations.} Each configuration changes one component relative to its predecessor. A0 is the original system (500-word windows, MiniLM, dense search, MS-MARCO reranker); A1 removes the reranker; A2 is BM25 alone over section chunks; B1 adds section chunks (E2) to A0; B2 adds hybrid fusion (E3); D1 replaces MiniLM with multilingual-E5 (E1); D3 adds hybrid fusion and the multilingual mMARCO reranker to D1; and D3+P adds the English pivot to D3. Retrieval uses the top 20 candidates and metrics use the top ten after reranking. All retrieval runs are deterministic, and generation uses temperature 0.
+
+
+
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{English Retrieval Ablation}
+Table~\ref{tab:ablation} gives the English results on all 58 answerable questions. Section-aware chunking produced the largest gain: B1 improved over A0 by 0.190 Recall@5 ($p=0.010$), 0.170 MRR@10 ($p=0.007$) and 0.163 nDCG@10 ($p=0.005$). Section chunks are shorter (median 146 words against 480) and begin with the section's own number and definition, so the encoder and reranker see one provision at a time instead of two or three partial ones. Adding BM25 fusion (B2) changed Recall@5 by $-0.017$ and MRR@10 by $+0.023$, neither significant ($p>0.4$). The MS-MARCO reranker added 0.035 Recall@5 to the window baseline (A1$\to$A0), also not significant ($p=0.63$). BM25 alone (A2) was the weakest configuration. The full configuration D3 was the best English configuration and improved significantly over A0 on all three metrics (Recall@5 $+0.207$, $p=0.005$; MRR@10 $+0.210$, $p=0.001$; nDCG@10 $+0.195$, $p=0.002$). Swapping MiniLM for multilingual-E5 cost nothing measurable in English (B1$\to$D1, $p>0.5$), and D3 did not differ significantly from B2 ($p>0.6$): in English, almost all of the gain comes from section-aware chunking.
+
+\begin{table}[t]
+\caption{English retrieval, 58 answerable questions (95\% CI)}
+\label{tab:ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Config & Recall@5 & MRR@10 & nDCG@10 \\
+\midrule
+A0 original & .534 [.41,.66] & .400 [.30,.51] & .457 [.35,.56] \\
+A1 no rerank & .500 [.38,.62] & .342 [.25,.44] & .406 [.31,.51] \\
+A2 BM25 only & .483 [.36,.60] & .276 [.19,.36] & .354 [.27,.44] \\
+B1 +E2 sections & .724 [.60,.83] & .571 [.46,.68] & .620 [.51,.72] \\
+B2 +E3 hybrid & .707 [.59,.81] & .593 [.48,.71] & .638 [.53,.74] \\
+D1 +E1 m-E5 & .690 [.57,.81] & .585 [.47,.70] & .631 [.52,.73] \\
+\textbf{D3 full} & \textbf{.741} [.62,.84] & \textbf{.610} [.50,.71] & \textbf{.651} [.54,.75] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\subsection{Multilingual Retrieval}
+Table~\ref{tab:multi} and Fig.~\ref{fig:multi} report retrieval on the 24 answerable questions of the parallel subset. The original system (A0) retrieved no gold section for any non-English question: Recall@5, MRR@10 and nDCG@10 were exactly 0.000 in all six languages, because its English-only MiniLM encoder and MS-MARCO reranker cannot relate Indic-script queries to English statute text. The full configuration (D3) reached Recall@5 between 0.583 (Bengali, Marathi) and 0.667 (Hindi, Telugu, Tamil), a mean of 0.632, or 89\% of its 0.708 on the same 24 questions in English. Ranking quality fell further than recall (MRR@10 0.442--0.550 against 0.610 in English on all 58 questions), so non-English users more often see the correct section lower in the list. With 24 questions per language, the 95\% intervals are wide (e.g. Hindi 0.46--0.83), so differences between the six languages are not significant; the contrast with A0 is.
+
+\begin{table}[t]
+\caption{Retrieval by query language (24 answerable parallel questions; the en column uses the same 24 questions; queries are machine translations)}
+\label{tab:multi}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Metric & Config & en & hi & te & ta & kn & bn & mr \\
+\midrule
+\multirow{3}{*}{Recall@5} & A0 & .500 & .000 & .000 & .000 & .000 & .000 & .000 \\
+ & D3 & .708 & .667 & .667 & .667 & .625 & .583 & .583 \\
+ & D3+P & -- & .833 & .750 & .750 & .750 & .708 & .792 \\
+\midrule
+\multirow{3}{*}{MRR@10} & A0 & -- & .000 & .000 & .000 & .000 & .000 & .000 \\
+ & D3 & -- & .550 & .484 & .535 & .500 & .442 & .454 \\
+ & D3+P & -- & .734 & .690 & .676 & .703 & .628 & .668 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=6pt, width=\columnwidth, height=42mm,
+  ymin=0, ymax=0.85, ylabel={Recall@5}, ylabel style={font=\scriptsize},
+  symbolic x coords={en,hi,te,ta,kn,bn,mr}, xtick=data,
+  tick label style={font=\scriptsize},
+  legend style={font=\tiny, at={(0.5,1.02)}, anchor=south, legend columns=2, draw=none},
+  enlarge x limits=0.08, ymajorgrids, grid style={gray!25}]
+\addplot[fill=gray!60] coordinates {(en,0.500) (hi,0) (te,0) (ta,0) (kn,0) (bn,0) (mr,0)};
+\addplot[fill=blue!60] coordinates {(en,0.708) (hi,0.667) (te,0.667) (ta,0.667) (kn,0.625) (bn,0.583) (mr,0.583)};
+\legend{A0 original, D3 full}
+\end{axis}
+\end{tikzpicture}
+\caption{Recall@5 by query language. The original English-only pipeline fails completely on Indian-language queries; the multilingual configuration retains most of its English performance.}
+\label{fig:multi}
+\end{figure}
+
+\subsection{Abstention}
+Table~\ref{tab:abst} reports the gate on the test split with $\tau$ calibrated on the development split. For B2 ($\tau=-2.30$ on the MS-MARCO logit scale) the gate declined all 10 out-of-corpus test questions but also 13 of the 39 answerable ones (abstention precision 0.43, balanced accuracy 0.83); for A0 the same procedure reached 0.74, and for D3 ($\tau=-2.60$ on the mMARCO scale) 0.73. Out-of-corpus questions are thus easier to separate after section-aware chunking, but every configuration pays for high abstention recall by declining roughly a third of answerable questions. The development split held only five out-of-corpus questions, so $\tau$ is coarse. The threshold also transferred poorly across languages: applied to D3 on the translated questions, it declined only 14 of the 36 out-of-corpus questions in the six Indian languages (Kannada: 1 of 6), against 4 of 6 for the same questions in English, while declining 27 of 144 answerable ones. Translating the question into English first (D3+P) addresses this: with the same threshold, the pivot declined 28 of 36 out-of-corpus questions and 23 of 144 answerable ones, while mean Recall@5 over the six languages was 0.764 (D3: 0.632; Table~\ref{tab:multi}).
+
+\begin{table}[t]
+\caption{Abstention on the test split (39 answerable, 10 out-of-corpus)}
+\label{tab:abst}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccc@{}}
+\toprule
+Config & \makecell{Answerable\\answered} & \makecell{Out-of-corpus\\declined} & \makecell{Abstention\\precision} & \makecell{Balanced\\accuracy} \\
+\midrule
+A0 original & 0.59 & 0.90 & 0.36 & 0.74 \\
+B2 sections+hybrid & 0.67 & 1.00 & 0.43 & \textbf{0.83} \\
+D3 full & 0.67 & 0.80 & 0.38 & 0.73 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Answer Generation}
+Table~\ref{tab:gen} compares Mistral 7B with and without retrieval on 10 answerable and 3 out-of-corpus test questions, using only automatic checks. Without retrieval the model cited the gold section in 0\% of answerable questions and mentioned the repealed IPC or CrPC in 54\% of all answers; with retrieval, gold-section citation rose to 70\% and 93\% of the 29 citations were supported by the retrieved context, which is the property the E4 verifier checks. For example, asked ``My neighbour walks into my house compound at night just to scare and insult my family. What offence is this?'', the model without retrieval cited IPC s.354, IPC s.506, IPC s.509 of the repealed IPC, whereas the RAG system cited BNS s.329, BNS s.330, BNS s.301. Two weaknesses remained with retrieval. First, in 3 of 13 answers the model cited correct BNS section numbers but named the Act as the ``Indian Penal Code'' (and once called the Consumer Protection Act ``1986'' although the corpus holds the 2019 Act), showing that pre-2023 training knowledge leaks into act names even when section numbers are grounded; checking the act name against the cited section's source would catch this. Second, without the abstention gate neither system declined any of the three out-of-corpus questions, so the instruction to say ``Information not found'' was not followed and the score-based gate (Table~\ref{tab:abst}) is necessary. The sample is small, so these figures indicate direction rather than precise rates, and they say nothing about whether the explanatory text of an answer is correct.
+
+\begin{table}[t]
+\caption{Answer generation with Mistral 7B (10 answerable + 3 out-of-corpus test questions)}
+\label{tab:gen}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcc@{}}
+\toprule
+Automatic check & No retrieval & RAG (D3) \\
+\midrule
+Gold section cited (answerable) & 0\% & 70\% \\
+Answers with any citation & 60\% & 100\% \\
+Citations naming a section in the corpus & 8\% & 100\% \\
+Citations supported by retrieved context & -- & 93\% \\
+Answers mentioning repealed IPC/CrPC & 54\% & 23\% \\
+Out-of-corpus questions declined$^\ast$ & 0\% & 0\% \\
+\bottomrule
+\multicolumn{3}{@{}l}{\scriptsize $^\ast$Without the abstention gate; the gate itself is evaluated in Table~\ref{tab:abst}.}
+\end{tabular}}
+\end{table}
+
+\subsection{Latency}
+Per-stage latency was measured over the English questions, excluding the first query of each run, which includes model loading. Query embedding took 14--32\,ms and search 1--17\,ms; BM25 fusion added about 13\,ms. Reranking 20 candidates on the CPU dominated retrieval, at 1.2\,s with the MS-MARCO MiniLM reranker and 2.9\,s with the larger multilingual mMARCO reranker. Generation with Mistral 7B, partly offloaded to the 4\,GB GPU, was by far the slowest stage (median 74\,s per answer with retrieved context), so end-to-end response time is dominated by the LLM, not by retrieval.
+
+
+
+\subsection{OCR Accuracy and Its Effect on Retrieval}
+Table~\ref{tab:ocr} reports the OCR results. Short printed questions were transcribed almost perfectly: CER was below 0.2\% on clean images in every language and at most 1.3\% on photo-like images (Telugu), and using the OCR output of the photo-like image instead of the typed question cost one retrieval hit each in Telugu and Kannada (Recall@5 $-0.042$) and none in the other five languages, a mean change of $-0.012$. Full statute pages were harder: CER was 5.4\% on clean and scan-like pages and 18.6\% on photo-like pages, with word recall of 0.97 and 0.91. Part of the page-level error comes from reading order and from content that the PDF text layer and the OCR serialise differently (running headers, footnotes, tables), but the worst photo-like pages showed a more serious failure: the vision-language recogniser produced fluent but wrong substitutions, turning ``79.''\ into ``78.'', ``mediation'' into ``mechanics'' and ``Commission'' into ``Commissioner'', and inserting a spurious mathematical formula. For legal text such substitutions are more dangerous than garbled output, because a changed section number looks credible.
+
+\begin{table}[t]
+\caption{OCR on rendered images (synthetic degradation)}
+\label{tab:ocr}
+\centering
+\footnotesize
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}llcccc@{}}
+\toprule
+Input & Condition & CER & WER & \makecell{Word\\recall} & \makecell{Recall@5\\typed / OCR} \\
+\midrule
+\multirow{3}{*}{\makecell[l]{Statute pages\\(12, English)}} & clean & .054 & .080 & .966 & -- \\
+ & scan-like & .054 & .079 & .966 & -- \\
+ & photo-like & .186 & .154 & .913 & -- \\
+\midrule
+\multirow{7}{*}{\makecell[l]{Questions,\\photo-like\\(24 per\\language)}} & en & .000 & .000 & 1.000 & .708 / .708 \\
+ & hi & .004 & .009 & .991 & .667 / .667 \\
+ & te & .013 & .050 & .950 & .667 / .625 \\
+ & ta & .001 & .009 & .991 & .667 / .667 \\
+ & kn & .009 & .034 & .966 & .625 / .583 \\
+ & bn & .008 & .019 & .981 & .583 / .583 \\
+ & mr & .001 & .003 & .997 & .583 / .583 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Error Analysis}
+The snatching question (``two men on a bike grabbed my mobile phone from my hand while I was walking on the road and sped away'') illustrates a recurring failure. Its governing provision is BNS s.304, but the scenario words \emph{bike}, \emph{road} and \emph{sped} point towards traffic law. A0 ranked the window containing s.304 seventh; B1 ranked s.304 fourth, behind MVA s.184 (dangerous driving), BNS s.281 (rash driving) and MVA s.197; and B2 lost it from the top ten, because BM25 rewards exactly those surface terms. D3 also missed s.304 but ranked BNS s.303 (theft) and s.309 (robbery) first and second, which are the legally adjacent provisions; snatching is defined in the BNS as a form of theft.
+
+
+% ===========================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+The retrieval unit mattered more than the retrieval model: statutes already encode their own semantic units, and a window that straddles several sections dilutes the one that answers the question, so legal RAG systems should invest in document structure before larger models.
+
+The study has clear limits. \emph{Labels:} the gold sections were assigned by the authors, not by a legal expert, and each question has a single gold section although some situations engage several provisions; recall may therefore be understated when a correct but unlisted section is retrieved. \emph{Translations:} the six non-English sets are machine translations that native speakers have not checked, so they may differ from how real users phrase questions. \emph{Scale:} 58 English and 24 multilingual answerable questions give wide confidence intervals, and the five-question development split makes the abstention threshold coarse and it was calibrated on English questions only. \emph{Corpus currency:} the corpus contains the repealed Evidence Act and an unamended Motor Vehicles Act, and its Civil Rights Act file is not the Act, so a well-grounded answer can still state outdated law; corpus maintenance is part of the system's correctness. \emph{OCR:} the OCR images were rendered from digital text and degraded synthetically; real scans and phone photographs add folds, stamps, mixed scripts and handwriting, which were not tested, so the error rates reported here are a lower bound. \emph{Answer quality:} we report automatic citation checks on a small English sample only; no human or model-based judgement of correctness or helpfulness was performed, and the translated answers in the six Indian languages were not evaluated. The system provides legal information, not legal advice.
+
+% ===========================================================================
+\section{Conclusion}
+
+We presented an OCR-integrated, locally run, multilingual, citation-checked RAG system for Indian statutory legal awareness, and measured which design choices matter. Parsing statutes into sections raised Recall@5 from 0.534 to 0.724 over fixed windows, and a calibrated score threshold declined every out-of-corpus test question for the section-aware hybrid configuration, at a measurable cost in coverage. On questions in six Indian languages, a compact multilingual encoder and reranker raised Recall@5 from zero to 0.58--0.67 (0.71--0.83 with an English pivot), and retrieval-grounded generation largely replaced citations of the repealed IPC with checkable citations of the current Acts. The integrated OCR was reliable for short printed text but, on degraded photographs of statute pages, substituted plausible wrong words, so uploaded documents should be shown to the user for confirmation before they are used as evidence. In a small generation study, with retrieval Mistral 7B cited the gold section in 70\% of answerable test questions against 0\% without it, and 93\% of its citations were supported by the retrieved evidence. 
+The experiments also show that the trustworthiness of a legal assistant depends as much on the currency and structure of its corpus as on its models. Further work should obtain expert-verified labels with multiple gold sections per question, native-speaker review of the translated queries, a quantitative OCR evaluation on real user documents, and human assessment of answer correctness.
+
+\section*{Acknowledgment}
+The authors thank the Department of CSE (Data Science), Dayananda Sagar University, for its guidance and support. % TODO(authors): confirm or edit.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,2 @@
+# Extra packages for the research experiments (research/eval). Install on top of requirements.txt.
+jiwer>=4.0

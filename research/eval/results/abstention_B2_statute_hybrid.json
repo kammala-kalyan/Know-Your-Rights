@@ -1,0 +1,21 @@
+{
+ "config": "B2_statute_hybrid",
+ "dev": {
+  "threshold": -2.3024,
+  "n_answerable": 19,
+  "n_out_of_corpus": 5,
+  "answer_rate_answerable": 0.8421,
+  "abstain_recall_out_of_corpus": 1.0,
+  "abstain_precision": 0.625,
+  "balanced_accuracy": 0.9211
+ },
+ "test": {
+  "threshold": -2.3024,
+  "n_answerable": 39,
+  "n_out_of_corpus": 10,
+  "answer_rate_answerable": 0.6667,
+  "abstain_recall_out_of_corpus": 1.0,
+  "abstain_precision": 0.4348,
+  "balanced_accuracy": 0.8333
+ }
+}

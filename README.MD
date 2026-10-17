@@ -1,155 +1,83 @@
-# ⚖️ KYR – Know Your Rights (Legal AI Assistant)
+# Know Your Rights: OCR-Integrated Multilingual Legal Awareness (RAG)
 
-KYR (Know Your Rights) is an AI-powered legal assistant designed to simplify access to legal information.
-It uses a **Retrieval-Augmented Generation (RAG)** approach to provide accurate, context-based answers from legal documents.
+A locally run retrieval-augmented generation (RAG) assistant that explains Indian law in plain
+language, in seven languages, with every legal statement tied to a verified statutory section.
 
----
+> Legal information, not legal advice. Always consult a lawyer or the District Legal Services
+> Authority for your specific case.
 
-## 🚀 Features
+## Features
+1. **Statute-aware knowledge base** – 27 central and state Acts plus the Constitution, split into
+   labelled sections (e.g. `[BNS s.304]`) by a parser robust to contents pages, comparison tables
+   and footnotes.
+2. **Multilingual retrieval** – questions in English, Hindi, Telugu, Tamil, Kannada, Bengali or
+   Marathi; translated to English with IndicTrans2, rewritten in legal terms, searched with dense
+   (multilingual-E5) + BM25 retrieval and reranked by a cross-encoder.
+3. **Grounded, verified answers** – a local LLM (Mistral 7B via Ollama) writes a five-part answer;
+   each cited section is checked against the retrieved law, and the answer is translated back into
+   the user's language.
+4. **Safe refusal** – a calibrated score threshold plus an LLM relevance check decline questions the
+   corpus does not cover, with the message in the user's language.
+5. **Document upload with OCR** – PDF, DOCX, TXT and images; scans and photos are read by IndicOCR.
+   Everything runs locally: no data leaves the machine.
 
-* 🔍 **Legal Q&A System** – Ask questions and get answers from verified legal documents
-* 📚 **Knowledge Base** – Supports PDFs of legal acts (Consumer Protection, Property Rights, etc.)
-* 🤖 **RAG Pipeline** – Combines document retrieval with AI-generated responses
-* 🌐 **FastAPI Backend** – High-performance API for handling requests
-* 🗣️ **Multi-language Support (Planned)**
-* 🔊 **Voice Support (Planned)**
-* ⚖️ **Regulatory Evidence Section** – Displays legal references (NDCTR, NPRD, ICMR, WHO)
-
----
-
-## 🏗️ Project Structure
-
+## Repository layout
 ```
-KYR/
-│── backend/
-│   ├── main.py
-│   ├── rag/
-│   ├── models/
-│   ├── utils/
-│   └── requirements.txt
-│
-│── frontend/
-│   ├── index.html
-│   ├── styles/
-│   └── scripts/
-│
-│── data/
-│   ├── legal_pdfs/
-│
-│── README.md
+app/                    FastAPI backend
+  api/endpoints.py      /health, /ingest, /upload, /query
+  services/             retrieval, reranking, RAG chain, OCR, translation, statute parser
+  data/                 Acts (PDF), FAQs; generated indexes are not committed
+frontend/               React (Vite) web interface
+research/               research paper and experiments (see research/README.md)
+streamlit_app.py        optional Streamlit demo
+requirements.txt        backend dependencies
+requirements-translation.txt   separate environment for the IndicTrans2 worker
 ```
 
----
+## Setup
+1. **Backend**
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate            # Linux/Mac: source venv/bin/activate
+   pip install -r requirements.txt
+   copy .env.example .env           # then edit .env
+   ```
+2. **Local LLM** – install [Ollama](https://ollama.com) and run `ollama pull mistral`.
+3. **Translation worker** (Indian-language answers)
+   ```bash
+   python -m venv translation-env
+   translation-env\Scripts\pip install -r requirements-translation.txt
+   ```
+   Accept the model terms on Hugging Face for `ai4bharat/indictrans2-en-indic-dist-200M` and
+   `ai4bharat/indictrans2-indic-en-dist-200M`, and log in with `huggingface-cli login`.
+4. **Build the index** (once, or after adding Acts to `app/data/`)
+   ```bash
+   python research/eval/build_index.py --out app/data/faiss_db_app_v3 --chunking statute ^
+     --embedding intfloat/multilingual-e5-small --passage-prefix "passage: " ^
+     --exclude "INDIAN EVIDENCE ACT" "the protection of civil.pdf"
+   ```
+   (or call `POST /api/v1/ingest` with the backend running).
+5. **Run**
+   ```bash
+   uvicorn app.main:app --host 127.0.0.1 --port 8000
+   cd frontend && npm install && npm run dev      # http://127.0.0.1:5173
+   ```
 
-## ⚙️ Installation & Setup
+## Hardware notes
+Tested on a laptop with 16 GB RAM and a 4 GB GPU. Mistral 7B needs about 5 GB of free memory;
+close heavy applications if Ollama fails to load the model. An answer takes about 1–3 minutes on
+such a laptop; refusals take about 10–25 seconds.
 
-### 1️⃣ Clone the Repository
+## Research
+The accompanying IEEE-format paper, *An OCR-Integrated Multilingual Retrieval-Augmented Generation
+System for Situational Legal Awareness and Accessible Legal Information*, and all experiment code,
+data and results are in [`research/`](research/README.md).
 
-```bash
-git clone https://github.com/your-username/kyr-project.git
-cd kyr-project
-```
+## Authors
+Kondasani Sarayu, Kammala Kalyan, Bhumika Damodar Moger, and Dr. U. Pavan Kumar (guide),
+Department of CSE (Data Science), Dayananda Sagar University, Bangalore.
 
-### 2️⃣ Create Virtual Environment
-
-```bash
-python -m venv venv
-source venv/bin/activate   # Linux/Mac
-venv\Scripts\activate      # Windows
-```
-
-### 3️⃣ Install Dependencies
-
-```bash
-pip install -r backend/requirements.txt
-```
-
----
-
-## ▶️ Running the Project
-
-### Start Backend (FastAPI)
-
-```bash
-cd backend
-uvicorn main:app --reload
-```
-
-### API will run at:
-
-```
-http://127.0.0.1:8000
-```
-
-### Swagger Docs:
-
-```
-http://127.0.0.1:8000/docs
-```
-
----
-
-## 🧠 How It Works (RAG)
-
-1. 📄 Legal PDFs are loaded into the system
-2. ✂️ Text is split into chunks
-3. 🔢 Embeddings are generated
-4. 🗄️ Stored in a Vector Database (Chroma/Qdrant/FAISS)
-5. ❓ User query → relevant chunks retrieved
-6. 🤖 AI generates final answer using context
-
----
-
-## 🛠️ Tech Stack
-
-* **Backend:** FastAPI
-* **AI/ML:** LangChain, Transformers, Sentence Transformers
-* **Vector DB:** Chroma / Qdrant / FAISS
-* **Frontend:** HTML, CSS, JavaScript
-* **Other:** Python, REST APIs
-
----
-
-## 📂 Supported Legal Areas
-
-* Consumer Protection Laws
-* Property Rights
-* Regulatory Guidelines
-* Medical & Ethical Policies
-
----
-
-## 🔐 Future Enhancements
-
-* 🌍 Multi-language legal support
-* 🎙️ Speech-to-text & text-to-speech
-* 📱 Mobile-friendly UI
-* 🧾 Case-based reasoning
-* 📊 User learning dashboard
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-Feel free to fork the repo and submit a pull request.
-
----
-
-## 📜 License
-
-This project is for educational and research purposes.
-
----
-
-## 👨‍💻 Author
-
-**Kalyan (KYR Project Developer)**
-Building AI solutions to make legal knowledge accessible to everyone.
-
----
-
-## ⚠️ Disclaimer
-
-This system provides informational assistance only and should not be considered as professional legal advice.
-Always consult a qualified legal expert for official guidance.
+## License
+For educational and research purposes. Statute texts are public documents of the Government of
+India and the Government of Karnataka. Models are used under their own licences (see the model
+cards of Mistral 7B, multilingual-E5, mMARCO cross-encoder, IndicTrans2 and IndicOCR).

@@ -62,12 +62,16 @@ async def _chat_ollama(
         "model": settings.ollama_model,
         "messages": messages,
         "stream": False,
+        # Keep the model loaded between questions: reloading it later can fail when the
+        # retrieval and translation models already hold the memory.
+        "keep_alive": "30m",
         "options": {
             "temperature": temperature,
             "num_predict": max_tokens,
+            "num_ctx": settings.ollama_num_ctx,
         },
     }
-    async with httpx.AsyncClient(timeout=120.0) as client:
+    async with httpx.AsyncClient(timeout=settings.ollama_timeout) as client:
         response = await client.post(url_chat, json=payload)
         response.raise_for_status()
         data = response.json()

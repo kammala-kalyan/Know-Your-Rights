@@ -1,0 +1,21 @@
+{
+ "config": "A0_original",
+ "dev": {
+  "threshold": -2.2134,
+  "n_answerable": 19,
+  "n_out_of_corpus": 5,
+  "answer_rate_answerable": 0.6842,
+  "abstain_recall_out_of_corpus": 1.0,
+  "abstain_precision": 0.4545,
+  "balanced_accuracy": 0.8421
+ },
+ "test": {
+  "threshold": -2.2134,
+  "n_answerable": 39,
+  "n_out_of_corpus": 10,
+  "answer_rate_answerable": 0.5897,
+  "abstain_recall_out_of_corpus": 0.9,
+  "abstain_precision": 0.36,
+  "balanced_accuracy": 0.7449
+ }
+}

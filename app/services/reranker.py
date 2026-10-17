@@ -23,33 +23,31 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-_model: Optional[CrossEncoder] = None
-_model_failed: bool = False
+_models: dict[str, Optional[CrossEncoder]] = {}
 
 
-def _get_model() -> Optional[CrossEncoder]:
-    global _model, _model_failed
-    if _model_failed:
-        return None
-    if _model is None:
+def _get_model(name: str | None = None) -> Optional[CrossEncoder]:
+    name = name or settings.local_reranker_model
+    if name not in _models:
         try:
-            _model = CrossEncoder(settings.local_reranker_model)
+            _models[name] = CrossEncoder(name, device=settings.retrieval_device)
         except Exception as exc:
             logger.warning(
                 "Could not load cross-encoder model %s (%s). Falling back to retrieval ranking.",
-                settings.local_reranker_model,
+                name,
                 exc,
             )
-            _model_failed = True
-            return None
-    return _model
+            _models[name] = None
+    return _models[name]
 
 
-def _rerank_sync(query: str, docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _rerank_sync(
+    query: str, docs: list[dict[str, Any]], model_name: str | None
+) -> list[dict[str, Any]]:
     if not docs:
         return []
     try:
-        model = _get_model()
+        model = _get_model(model_name)
         if model is None:
             return docs
 
@@ -72,14 +70,19 @@ def _rerank_sync(query: str, docs: list[dict[str, Any]]) -> list[dict[str, Any]]
         return docs
 
 
-async def rerank(query: str, docs: list[dict[str, Any]], top_n: int) -> list[dict[str, Any]]:
+async def rerank(
+    query: str,
+    docs: list[dict[str, Any]],
+    top_n: int,
+    model_name: str | None = None,
+) -> list[dict[str, Any]]:
     """
     Re-rank candidate docs and return the best top_n.
     Falls back gracefully to original vector similarity order if reranker fails.
     """
     if not docs:
         return []
-    ranked = await asyncio.to_thread(_rerank_sync, query, docs)
+    ranked = await asyncio.to_thread(_rerank_sync, query, docs, model_name)
     return ranked[:top_n]
 
 

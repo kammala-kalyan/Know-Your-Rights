@@ -1,0 +1,21 @@
+# Files of the corpus used for every experiment in the paper (one file name per line)
+BNS.pdf
+THE BHARATIYA NAGARIK SURAKSHA SANHITA.pdf
+THE CONSUMER PROTECTION ACT.pdf
+THE INDIAN EVIDENCE ACT.pdf
+THE INFORMATION TECHNOLOGY ACT.pdf
+THE MOTOR VEHICLES ACT.pdf
+THE PROTECTION OF CHILDREN FROM SEXUAL OFFENCES ACT.pdf
+THE PROTECTION OF CIVIL.pdf
+THE PROTECTION OF WOMEN FROM DOMESTIC VIOLENCE ACT.pdf
+THE SEXUAL HARASSMENT OF WOMEN AT WORKPLACE.pdf
+The Constituition Of India.pdf
+accident_faq.txt
+arrest_faq.txt
+consumer_faq.txt
+cybercrime_faq.txt
+fir_faq.txt
+helplines.txt
+police_complaint_faq.txt
+rti_faq.txt
+women_rights_faq.txt

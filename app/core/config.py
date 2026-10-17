@@ -47,11 +47,34 @@ class Settings(BaseSettings):
 
     # Local re-ranker (cross-encoder)
     local_reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # Device for the embedding model and reranker. CPU keeps GPU and RAM free for the
+    # LLM and OCR (CUDA initialisation alone reserves several GB on Windows).
+    retrieval_device: str = "cpu"
     rerank_top_n: int = 5
     retrieve_top_k: int = 20
 
     # Local vector store (FAISS) persistence
     faiss_dir: str = "app/data/faiss_db"
+
+    # ------------------------------------------------------------------
+    # Paper enhancements (E1-E4). Defaults reproduce the original pipeline.
+    # ------------------------------------------------------------------
+
+    # E2: "window" (500-word windows) or "statute" (one chunk per section)
+    chunking_mode: str = "window"
+
+    # E1: embedding prefixes (multilingual-e5 needs "query: " / "passage: ")
+    embedding_query_prefix: str = ""
+    embedding_passage_prefix: str = ""
+
+    # E3: "dense" or "hybrid" (dense + BM25 fused with reciprocal rank fusion)
+    retrieval_mode: str = "dense"
+    rrf_k: int = 60
+    hybrid_pool: int = 50
+
+    # E4: abstain when the best rerank score is below this value (None = never).
+    # Must be calibrated on a development split; scale depends on the reranker.
+    abstain_threshold: float | None = None
 
     # ------------------------------------------------------------------
     # OCR settings
@@ -67,6 +90,25 @@ class Settings(BaseSettings):
     # Never use "localhost" in stored value — avoids IPv4/IPv6 mismatches
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "mistral"
+    # Ollama defaults to a short context window that silently truncates long legal context.
+    ollama_num_ctx: int = 4096
+
+    # Indian-language answers: generate in English, then translate with IndicTrans2.
+    translate_answers: bool = True
+    translation_model: str = "ai4bharat/indictrans2-en-indic-dist-200M"
+    translation_model_to_english: str = "ai4bharat/indictrans2-indic-en-dist-200M"
+    # Translate Indian-language questions to English for retrieval, the abstention gate
+    # (threshold calibrated on English) and the LLM. Falls back silently if unavailable.
+    english_pivot: bool = True
+    # Let the LLM rewrite the question in statutory terms before retrieval (deployed app).
+    query_rewrite: bool = True
+    # Let the LLM confirm the retrieved provisions govern the question before answering.
+    relevance_check: bool = True
+    translation_cache_dir: str = ""  # empty = default Hugging Face cache
+    # Python of the separate environment that runs IndicTrans2 (needs transformers 4.x)
+    translation_python: str = "python"
+    # Seconds to wait for a local answer; Indian-language answers on a laptop can take minutes.
+    ollama_timeout: float = 600.0
 
     @field_validator("ollama_url", mode="before")
     @classmethod

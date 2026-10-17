@@ -1,0 +1,21 @@
+{
+ "config": "D3_full",
+ "dev": {
+  "threshold": -2.5978,
+  "n_answerable": 19,
+  "n_out_of_corpus": 5,
+  "answer_rate_answerable": 0.7368,
+  "abstain_recall_out_of_corpus": 0.8,
+  "abstain_precision": 0.4444,
+  "balanced_accuracy": 0.7684
+ },
+ "test": {
+  "threshold": -2.5978,
+  "n_answerable": 39,
+  "n_out_of_corpus": 10,
+  "answer_rate_answerable": 0.6667,
+  "abstain_recall_out_of_corpus": 0.8,
+  "abstain_precision": 0.381,
+  "balanced_accuracy": 0.7333
+ }
+}

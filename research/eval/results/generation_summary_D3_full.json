@@ -1,0 +1,26 @@
+{
+ "no_retrieval": {
+  "n_answerable": 10,
+  "n_out_of_corpus": 3,
+  "gold_section_cited": 0.0,
+  "answers_with_any_citation": 0.6,
+  "citations_total": 12,
+  "citations_existing_in_corpus": 0.08333333333333333,
+  "citations_supported_by_context": null,
+  "mentions_repealed_IPC_CrPC": 0.5384615384615384,
+  "out_of_corpus_declined": 0.0,
+  "median_seconds": 51.6
+ },
+ "rag": {
+  "n_answerable": 10,
+  "n_out_of_corpus": 3,
+  "gold_section_cited": 0.7,
+  "answers_with_any_citation": 1.0,
+  "citations_total": 29,
+  "citations_existing_in_corpus": 1.0,
+  "citations_supported_by_context": 0.9310344827586207,
+  "mentions_repealed_IPC_CrPC": 0.23076923076923078,
+  "out_of_corpus_declined": 0.0,
+  "median_seconds": 77.4
+ }
+}

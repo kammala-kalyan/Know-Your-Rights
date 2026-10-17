@@ -10,95 +10,127 @@ Stores:
 We use cosine similarity by:
   - generating normalized embeddings (see services/embeddings.py)
   - using an inner-product FAISS index (IndexFlatIP)
+
+Every function takes an optional ``store_dir`` so that several indexes (different
+chunking or embedding models) can live side by side for ablation experiments.
+Loaded indexes are cached in memory and reloaded when the files change.
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from dataclasses import asdict
+import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import faiss
 import numpy as np
+from rank_bm25 import BM25Okapi
 
 from app.core.config import settings
 from app.services.document_loader import DocChunk
 
 logger = logging.getLogger(__name__)
 
-
-def _store_dir() -> Path:
-    return Path(settings.faiss_dir)
+_TOKEN = re.compile(r"\w+", re.UNICODE)
 
 
-def _index_path() -> Path:
-    return _store_dir() / "index.faiss"
+def _store_dir(store_dir: str | Path | None = None) -> Path:
+    return Path(store_dir or settings.faiss_dir)
 
 
-def _meta_path() -> Path:
-    return _store_dir() / "meta.json"
+def _index_path(store_dir: str | Path | None = None) -> Path:
+    return _store_dir(store_dir) / "index.faiss"
 
 
-def _ensure_dir() -> None:
-    _store_dir().mkdir(parents=True, exist_ok=True)
+def _meta_path(store_dir: str | Path | None = None) -> Path:
+    return _store_dir(store_dir) / "meta.json"
 
 
-def _new_index(dim: int) -> faiss.Index:
-    # Inner product index; with normalized vectors this equals cosine similarity.
-    return faiss.IndexFlatIP(dim)
-
-
-def ensure_store(reset: bool = False) -> None:
+def ensure_store(reset: bool = False, store_dir: str | Path | None = None) -> None:
     """
     Ensure the FAISS store directory exists.
     If reset=True, remove existing index/metadata to rebuild from scratch.
     """
-    _ensure_dir()
+    _store_dir(store_dir).mkdir(parents=True, exist_ok=True)
     if reset:
-        if _index_path().exists():
-            _index_path().unlink()
-        if _meta_path().exists():
-            _meta_path().unlink()
+        for path in (_index_path(store_dir), _meta_path(store_dir)):
+            if path.exists():
+                path.unlink()
+        _CACHE.pop(str(_store_dir(store_dir)), None)
 
 
-def _load_index_and_meta() -> tuple[faiss.Index, list[dict[str, Any]]]:
-    if _index_path().exists() and _meta_path().exists():
-        index = faiss.read_index(str(_index_path()))
-        meta = json.loads(_meta_path().read_text(encoding="utf-8"))
-        return index, meta
-
-    index = _new_index(settings.embedding_dim)
-    meta: list[dict[str, Any]] = []
-    return index, meta
+@dataclass
+class _Loaded:
+    stamp: tuple[float, float]
+    index: faiss.Index
+    meta: list[dict[str, Any]]
+    bm25: BM25Okapi | None = None
 
 
-def _save(index: faiss.Index, meta: list[dict[str, Any]]) -> None:
-    faiss.write_index(index, str(_index_path()))
-    _meta_path().write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+_CACHE: dict[str, _Loaded] = {}
 
 
-def upsert_chunks(chunks: list[DocChunk], vectors: list[list[float]]) -> int:
+def _stamp(store_dir: str | Path | None) -> tuple[float, float]:
+    return (_index_path(store_dir).stat().st_mtime, _meta_path(store_dir).stat().st_mtime)
+
+
+def _load(store_dir: str | Path | None = None) -> _Loaded | None:
+    key = str(_store_dir(store_dir))
+    if not (_index_path(store_dir).exists() and _meta_path(store_dir).exists()):
+        return None
+    stamp = _stamp(store_dir)
+    cached = _CACHE.get(key)
+    if cached and cached.stamp == stamp:
+        return cached
+    loaded = _Loaded(
+        stamp=stamp,
+        index=faiss.read_index(str(_index_path(store_dir))),
+        meta=json.loads(_meta_path(store_dir).read_text(encoding="utf-8")),
+    )
+    _CACHE[key] = loaded
+    return loaded
+
+
+def _save(index: faiss.Index, meta: list[dict[str, Any]], store_dir: str | Path | None) -> None:
+    faiss.write_index(index, str(_index_path(store_dir)))
+    _meta_path(store_dir).write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    _CACHE.pop(str(_store_dir(store_dir)), None)
+
+
+def upsert_chunks(
+    chunks: list[DocChunk],
+    vectors: list[list[float]],
+    store_dir: str | Path | None = None,
+) -> int:
     """
     Add all chunks to the FAISS index and persist metadata.
 
     Notes:
       - This implementation appends; ingestion uses reset=True to rebuild cleanly.
       - vectors must be the same length/order as chunks.
+      - The index dimension is taken from the vectors, so any embedding model works.
     """
     if not chunks:
         return 0
     if len(chunks) != len(vectors):
         raise ValueError("chunks and vectors must have the same length")
 
-    index, meta = _load_index_and_meta()
-
     vec_np = np.asarray(vectors, dtype=np.float32)
-    if vec_np.ndim != 2 or vec_np.shape[1] != settings.embedding_dim:
-        raise ValueError(
-            f"Expected vectors of shape (N, {settings.embedding_dim}), got {vec_np.shape}"
-        )
+    if vec_np.ndim != 2:
+        raise ValueError(f"Expected a 2-D array of vectors, got {vec_np.shape}")
+
+    loaded = _load(store_dir)
+    if loaded:
+        index, meta = loaded.index, list(loaded.meta)
+        if vec_np.shape[1] != index.d:
+            raise ValueError(f"Expected vectors of dim {index.d}, got {vec_np.shape[1]}")
+    else:
+        index, meta = faiss.IndexFlatIP(vec_np.shape[1]), []
 
     before = index.ntotal
     index.add(vec_np)
@@ -110,45 +142,95 @@ def upsert_chunks(chunks: list[DocChunk], vectors: list[list[float]]) -> int:
                 "domain": c.domain,
                 "source": c.source,
                 "text": c.text,
+                "act": c.act,
+                "section": c.section,
             }
         )
 
-    _save(index, meta)
+    _save(index, meta, store_dir)
 
     added = int(index.ntotal - before)
     logger.info(f"FAISS upsert complete: added={added}, total={index.ntotal}")
     return added
 
 
-def search_similar(query_vector: list[float], top_k: int) -> list[dict[str, Any]]:
+def _hit(meta: list[dict[str, Any]], idx: int, score: float) -> dict[str, Any]:
+    payload = meta[idx] if 0 <= idx < len(meta) else {}
+    return {
+        "id": idx,
+        "score": float(score),
+        "domain": payload.get("domain", "Unknown"),
+        "source": payload.get("source", "Unknown"),
+        "text": payload.get("text", ""),
+        "act": payload.get("act", ""),
+        "section": payload.get("section", ""),
+    }
+
+
+def search_similar(
+    query_vector: list[float],
+    top_k: int,
+    store_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
     """
     Search the FAISS index and return top_k chunks with payload + score.
     """
-    index, meta = _load_index_and_meta()
-    if index.ntotal == 0:
+    loaded = _load(store_dir)
+    if loaded is None or loaded.index.ntotal == 0:
         return []
 
     q = np.asarray([query_vector], dtype=np.float32)
-    if q.shape[1] != settings.embedding_dim:
-        raise ValueError(
-            f"Expected query_vector dim {settings.embedding_dim}, got {q.shape[1]}"
+    if q.shape[1] != loaded.index.d:
+        raise ValueError(f"Expected query_vector dim {loaded.index.d}, got {q.shape[1]}")
+
+    scores, ids = loaded.index.search(q, top_k)
+    return [
+        _hit(loaded.meta, idx, score)
+        for score, idx in zip(scores[0].tolist(), ids[0].tolist())
+        if idx != -1
+    ]
+
+
+def search_bm25(
+    query: str,
+    top_k: int,
+    store_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """Lexical BM25 search over the stored chunk texts."""
+    loaded = _load(store_dir)
+    if loaded is None or not loaded.meta:
+        return []
+    if loaded.bm25 is None:
+        loaded.bm25 = BM25Okapi(
+            [_TOKEN.findall(m.get("text", "").lower()) for m in loaded.meta]
         )
+    tokens = _TOKEN.findall(query.lower())
+    if not tokens:
+        return []
+    scores = loaded.bm25.get_scores(tokens)
+    order = np.argsort(-scores)[:top_k]
+    return [_hit(loaded.meta, int(i), scores[i]) for i in order if scores[i] > 0]
 
-    scores, ids = index.search(q, top_k)
-    results: list[dict[str, Any]] = []
 
-    for score, idx in zip(scores[0].tolist(), ids[0].tolist()):
-        if idx == -1:
-            continue
-        payload = meta[idx] if 0 <= idx < len(meta) else {}
-        results.append(
-            {
-                "score": float(score),
-                "domain": payload.get("domain", "Unknown"),
-                "source": payload.get("source", "Unknown"),
-                "text": payload.get("text", ""),
-            }
-        )
+def search_hybrid(
+    query: str,
+    query_vector: list[float],
+    top_k: int,
+    store_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """
+    Reciprocal rank fusion of dense and BM25 rankings (E3).
 
-    return results
+    score(d) = sum over rankers of 1 / (rrf_k + rank(d)). A query written in another
+    language than the corpus gets no BM25 hits, so the fusion degrades to dense search.
+    """
+    pool = settings.hybrid_pool
+    dense = search_similar(query_vector, pool, store_dir)
+    lexical = search_bm25(query, pool, store_dir)
 
+    fused: dict[int, dict[str, Any]] = {}
+    for ranking in (dense, lexical):
+        for rank, hit in enumerate(ranking, start=1):
+            entry = fused.setdefault(hit["id"], dict(hit, score=0.0))
+            entry["score"] += 1.0 / (settings.rrf_k + rank)
+    return sorted(fused.values(), key=lambda h: h["score"], reverse=True)[:top_k]

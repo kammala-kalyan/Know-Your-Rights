@@ -22,9 +22,13 @@ OUT = ROOT / "research" / "eval" / "dataset" / "gold_section_texts.json"
 
 def main() -> None:
     needed: set[tuple[str, str]] = set()
-    for line in (ROOT / "research/eval/dataset/questions_en.jsonl").read_text(encoding="utf-8").splitlines():
-        for g in json.loads(line)["gold"]:
-            needed.add((g["act"], g["section"]))
+    for name in ("questions_en.jsonl", "questions_ext.jsonl"):
+        f = ROOT / "research/eval/dataset" / name
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding="utf-8").splitlines():
+            for g in json.loads(line)["gold"]:
+                needed.add((g["act"], g["section"]))
 
     texts: dict[str, str] = {}
     for pdf in sorted((ROOT / "app/data").rglob("*.pdf")):

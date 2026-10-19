@@ -1,0 +1,69 @@
+{
+ "n": 52,
+ "expert": {
+  "S": 18,
+  "N": 31,
+  "P": 3
+ },
+ "legally_correct": 0.5385,
+ "agreement_binary": {
+  "llm_judge": 0.6923,
+  "nli": 0.6923
+ },
+ "kappa_binary": {
+  "llm_judge": 0.3376,
+  "nli": 0.1938
+ },
+ "kappa_3way_llm": 0.1841,
+ "llm_supported_confirmed_by_expert": 0.55,
+ "nli_entailed_confirmed_by_expert": 0.6667,
+ "by_llm_label": {
+  "SUPPORTED": {
+   "n": 20,
+   "expert_supported": 0.55,
+   "expert_correct": 0.65,
+   "population": 254
+  },
+  "NOT_SUPPORTED": {
+   "n": 12,
+   "expert_supported": 0.3333,
+   "expert_correct": 0.4167,
+   "population": 12
+  },
+  "PARTIAL": {
+   "n": 20,
+   "expert_supported": 0.15,
+   "expert_correct": 0.5,
+   "population": 74
+  }
+ },
+ "weighted_expert_supported_all_340": 0.4553,
+ "weighted_expert_correct_all_340": 0.6091,
+ "nonexistent_citations_in_sample": 12,
+ "act_mismatch_items": {
+  "n": 6,
+  "expert_supported": 0.0
+ },
+ "by_type": {
+  "statements": {
+   "n_sample": 24,
+   "per_stratum": {
+    "SUPPORTED": 11,
+    "NOT_SUPPORTED": 5,
+    "PARTIAL": 8
+   },
+   "weighted_supported": 0.621,
+   "weighted_correct": 0.692
+  },
+  "labels": {
+   "n_sample": 28,
+   "per_stratum": {
+    "SUPPORTED": 9,
+    "NOT_SUPPORTED": 7,
+    "PARTIAL": 12
+   },
+   "weighted_supported": 0.296,
+   "weighted_correct": 0.523
+  }
+ }
+}

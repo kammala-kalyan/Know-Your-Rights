@@ -1,0 +1,61 @@
+16 
+ 
+32. Display of licence.—Every Certifying Authority shall display its licence at a conspicuous place 
+of the premises in which it carries on its business. 
+33. Surrender of licence.—(1) Every Certifying Authority whose licence is suspended or revoked 
+shall immediately after such suspension or revocation, surrender the licence to the Controller. 
+(2) Where any Certifying Authority fails to surrender a licence under sub-section (1), the person in 
+whose favour a licence is issued, shall be guilty of an offence and shall be punished with imprisonment 
+which may extend up to six months or a fine which may extend up to ten thousand rupees or with both. 
+34. Disclosure.–(1) Every Certifying Authority shall disclose in the manner specified by 
+regulations— 
+(a) its 1[electronic signature] Certificate 2***; 
+(b) any certification practice statement relevant thereto; 
+(c) notice of the revocation or suspension of its Certifying Authority certificate, if any; and 
+(d) any other fact that materially and adversely affects either the reliability of a 1[electronic signature] 
+Certificate, which that Authority has issued, or the Authority's ability to perform its services. 
+(2) Where in the opinion of the Certifying Authority any event has occurred or any situation has 
+arisen which may materially and adversely affect the integrity of its computer system or the conditions 
+subject to which a 1[electronic signature] Certificate was granted, then, the Certifying Authority shall– 
+(a) use reasonable efforts to notify any person who is likely to be affected by that occurrence; or 
+(b) act in accordance with the procedure specified in its certification practice statement to deal 
+with such event or situation. 
+CHAPTERVII 
+1[ELECTRONIC SIGNATURE] CERTIFICATES 
+35. Certifying authority to issue 1[electronic signature] Certificate.—(1) Any person may make an 
+application to the Certifying Authority for the issue of a 1[electronic signature] Certificate in such form as 
+may be prescribed by the Central Government. 
+(2) Every such application shall be accompanied by such fee not exceeding twenty-five thousand 
+rupees as may be prescribed by the Central Government, to be paid to the Certifying Authority: 
+Provided that while prescribing fees under sub-section (2) different fees may be prescribed for 
+different classes of applicants. 
+(3) Every such application shall be accompanied by a certification practice statement or where there is 
+no such statement, a statement containing such particulars, as may be specified by regulations. 
+(4) On receipt of an application under sub-section (1), the Certifying Authority may, after 
+consideration of the certification practice statement or the other statement under sub-section (3) and after 
+making such enquiries as it may deem fit, grant the 1[electronic signature] Certificate or for reasons to be 
+recorded in writing, reject the application: 
+3*  
+ 
+* 
+ 
+ 
+* 
+ 
+ 
+* 
+ 
+ 
+* 
+4[Provided] that no application shall be rejected unless the applicant has been given a reasonable 
+opportunity of showing cause against the proposed rejection. 
+36. Representations upon issuance of Digital Signature Certificate.—A Certifying Authority 
+while issuing a Digital Signature Certificate shall certify that— 
+(a) it has complied with the provisions of this Act and the rules and regulations made thereunder; 
+(b) it has published the Digital Signature Certificate or otherwise made it available to such person 
+relying on it and the subscriber has accepted it; 
+                                                          
+1. Subs. by Act 10 of 2009, s. 2, for ―Digital Signature‖  (w.e.f. 27-10-2009). 
+2. Certain words omitted by s. 16, ibid. (w.e.f. 27-10-2009). 
+3. The first proviso omitted by s. 17, ibid. (w.e.f. 27-10-2009). 
+4. Subs. by s. 17, ibid., for ―Provided further‖ (w.e.f. 27-10-2009). 

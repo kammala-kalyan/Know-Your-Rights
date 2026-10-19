@@ -1,0 +1,51 @@
+{
+ "answers": 85,
+ "answers_with_claims": 83,
+ "claims": 340,
+ "claims_per_answer": 4.1,
+ "gold_section_cited": 0.6706,
+ "citations_in_context": 0.9471,
+ "nli_entailed": 0.3529,
+ "nli_contradicted": 0.1941,
+ "judge": {
+  "PARTIAL": 0.2176,
+  "SUPPORTED": 0.7471,
+  "NOT_SUPPORTED": 0.0353
+ },
+ "judge_supported_or_partial": 0.9647,
+ "both_support": 0.3265,
+ "neither_support": 0.0353,
+ "agreement_nli_vs_judge": 0.5529,
+ "kappa_nli_vs_judge": 0.2193,
+ "answers_all_claims_supported_judge": 0.4217,
+ "answers_with_unsupported_claim_judge": 0.0241,
+ "act_name_mismatch_claims": 29,
+ "act_name_mismatch_answers": 18,
+ "by_heading": {
+  "Important Notes": {
+   "n": 43,
+   "judge_supported": 0.791,
+   "nli_entailed": 0.558
+  },
+  "Legal Information": {
+   "n": 147,
+   "judge_supported": 0.857,
+   "nli_entailed": 0.395
+  },
+  "Relevant Laws": {
+   "n": 135,
+   "judge_supported": 0.615,
+   "nli_entailed": 0.23
+  },
+  "Situation Identified": {
+   "n": 1,
+   "judge_supported": 1.0,
+   "nli_entailed": 0.0
+  },
+  "What You Can Do": {
+   "n": 14,
+   "judge_supported": 0.714,
+   "nli_entailed": 0.5
+  }
+ }
+}

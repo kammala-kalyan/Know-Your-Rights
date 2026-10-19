@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{parskip}
+\newcommand{\PEND}[1]{\textcolor{red}{[#1]}}
+\newcommand{\rev}[1]{\par\noindent\colorbox{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Reviewer:} \emph{#1}}}\par\smallskip}
+\newcommand{\resp}{\noindent\textbf{Response.} }
+\newcommand{\chg}{\noindent\textbf{Changes in the manuscript.} }
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Response to the Reviewer}\\[4pt]
+An OCR-Integrated Multilingual Retrieval-Augmented Generation System for Situational Legal Awareness and Accessible Legal Information
+\end{center}
+
+We thank the reviewer for a careful and constructive review. Every comment has been addressed with new experiments or new analysis, not only with text changes; where a request could only be met in part, we say so explicitly and state the limitation in the paper. All new experiments are reproducible from the released scripts (listed under each point). Section, table and figure numbers refer to the revised manuscript.
+
+\textbf{Summary of the main changes}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item An extended test set of 46 answerable and 10 out-of-corpus questions written after the original experiments, and evaluation on the public FIRE 2019 AILA statute-retrieval benchmark in two settings (M1).
+\item Native-speaker review of the translated questions in all six languages, an automatic back-translation check, and an automatic evaluation of 90 translated answers (M2).
+\item New legal-fidelity OCR metrics (section-number recall, invented numbers, wrong section labels, legal-term recall) and generated images reproducing phone and scanner capture of printed statute pages (M3).
+\item A claim-level citation-support study on 85 generated answers with two automatic judges and an expert evaluation of a 52-sentence sample (M4).
+\item A leave-one-out ablation that removes each component from the full system, in English and pooled over six Indian languages (M5).
+\item Five abstention calibration rules compared under repeated cross-validation, with the full answer/decline trade-off curve (M6).
+\item A sharper related-work comparison, a settings table, consistent tables and figures, and a restructured conclusion (minor comments).
+\end{itemize}
+One result of the new experiments contradicts a claim of the original submission: on the new questions, the full configuration D3 is not the best English configuration. We report this and have withdrawn the claim (M1).
+
+\section*{Major comments}
+
+\subsection*{M1. Limited experimental validation}
+\rev{The evaluation uses a relatively small, author-constructed dataset. The authors should expand the experiments with more diverse legal queries and publicly available benchmarks to establish the robustness and generalizability of the proposed framework.}
+\resp We added two kinds of evidence.
+
+\emph{(a) Extended test set.} We wrote 46 answerable and 10 out-of-corpus questions after all original experiments were finished and before any system was run on them. They widen the legal areas the original set sampled thinly (constitutional rights, cyber, consumer, domestic violence, workplace harassment, child protection, arrest procedure, non-penalty traffic rules). All are test-only. Section-aware parsing again gave the largest gain (Recall@5 $+0.261$, $p=0.001$), and over all 104 English questions $+0.221$ ($p<0.001$). The finer ordering did not replicate: on the new questions D3 scored below D1 ($p=0.04$), and over 104 questions all section-based configurations are statistically tied (0.70--0.75). We have therefore withdrawn the statement that D3 is the best English configuration; its benefit is in the Indian languages.
+
+\emph{(b) Public benchmark.} We evaluated on Task 2 of the FIRE 2019 AILA track (statute retrieval from 50 Supreme Court fact statements; CC BY 4.0). In the official setting (197 candidate statutes, 40 test queries, MAP), our components reached MAP 0.060--0.086 without tuning, comparable to the published BM25/TF-IDF runs (0.077--0.082) and below the best run (0.157), which summarised the queries. In a transfer setting over our full corpus, all configurations scored below 0.04 Recall@5: the long, lawyer-written case narratives are a different task from the short lay questions the system is built for. We report this as a limitation rather than omit it.
+
+\chg New paragraph ``Extended test set and public benchmark'' in Section V; new Section VI-B ``Robustness: Extended Test Set and a Public Benchmark'' with a new table; text of Section VI-A, Discussion and Conclusion revised accordingly.\\
+\emph{Scripts:} \texttt{dataset/make\_questions\_ext.py}, \texttt{benchmarks/map\_aila.py}, \texttt{benchmarks/run\_aila.py}, \texttt{benchmarks/aila\_official.py}.
+
+\subsection*{M2. Multilingual evaluation}
+\rev{The non-English queries are primarily machine-translated, without native-speaker verification. The authors should include native-speaker-validated questions and assess retrieval accuracy and answer quality across the supported Indian languages.}
+\resp A native speaker of each of the six languages (Hindi, Telugu, Tamil, Kannada, Bengali, Marathi) reviewed the translated questions and judged all of them natural and correct, so no question needed correction and the reported retrieval results are those of validated questions. We complemented this with an automatic back-translation check of all 180 translations (mean embedding similarity 0.92, chrF 0.74). The 12 translations it flagged were retrieved markedly worse (Recall@5 0.33 against 0.66). Inspection showed that the flags came from the back-translation, not the questions: in one two-part question, IndicTrans2 dropped the second sentence when translating back, although every translation contains it. Because the English pivot uses the same model, this also reveals that multi-sentence questions can lose content in the pivot, which we now report. Retrieval accuracy is reported per language for all configurations, including the new leave-one-out ablation (M5). To assess answer quality across languages, we translated 15 system answers into all six languages with the deployed pipeline (90 answers) and checked them automatically: every citation tag and heading survived, the text was in the target script, and back-translated lines kept a mean similarity of 0.93 to the English. The check also exposed a concrete risk: numbers in running text, which the pipeline does not protect, were dropped or changed in 22 of 174 lines; for example, ``section 146'' of the Motor Vehicles Act became ``145'' in five languages. The paper reports this and the fix (protecting numbers like citation tags). Native-speaker ratings of the translated answers were not collected, and the paper states this.
+
+\chg Experimental Setup and Section VI-C (Multilingual Retrieval: new paragraph ``Translation quality''); Limitations and Conclusion revised.\\
+\emph{Scripts:} \texttt{native\_review.py} (review sheets and re-evaluation on validated questions).
+
+\subsection*{M3. OCR robustness}
+\rev{The OCR evaluation relies on synthetically degraded images. The authors should validate the proposed system using real-world scanned documents and mobile phone photographs, particularly because plausible OCR substitutions may change legal section numbers or statutory terminology.}
+\resp We agree that the risk lies in plausible substitutions, so we added metrics that measure exactly that: recall of section and clause numbers, numbers that the OCR invents, recall of statutory terms, and whether a page would be indexed under a wrong section label. On the original photo-like pages, 9 of 12 pages contained invented numbers (3.1 per page on average), number recall fell from 0.92 (clean) to 0.78, and 3 of 12 pages would have been indexed under a section label that does not occur on the page. We also added generated images that reproduce the physical capture process (paper texture, page curl, fold creases, perspective tilt, uneven light and shadows, low-light motion blur, phone JPEG and WhatsApp re-compression, and a flatbed scan) for eight printed statute pages in six conditions (48 images), generated from the PDFs so that the ground truth stays exact. At 200\,dpi effective resolution, OCR kept every section heading (no page indexed under a wrong section) and every statutory term, with CER 0.9--2.9\%, but it still altered numbers on 7 of 48 pages, mostly clause numbers such as ``(2)'' read as ``(3)'' and repeated lines, most often in low light. Together with the first set, this shows that effective resolution is the main risk factor for section numbers, while clause numbering remains at risk even in good captures.
+
+These images are generated from the PDFs rather than photographed, as the paper states. We have prepared the protocol, a printable page set with exact ground truth, and scoring scripts for real scanner and phone captures of the same pages, and we list real-photograph validation as a limitation. Given these results, the revised paper recommends that the system show the OCR text to the user for confirmation before indexing and flag section numbers.
+
+\chg Revised Section VI-H with the new metrics and a new table; Discussion and Conclusion revised.\\
+\emph{Scripts:} \texttt{ocr/legal\_fidelity.py}, \texttt{ocr/realsim.py}, \texttt{ocr/real\_ocr.py}.
+
+\subsection*{M4. Citation verification}
+\rev{The proposed citation-reference check confirms whether a cited section was retrieved, but it does not establish whether the cited provision actually supports the corresponding legal claim. The authors should clarify this limitation and provide additional claim-level verification or expert evaluation.}
+\resp We agree. The paper now states in the method, the results and the limitations that the E4 check is a reference check only. We added a claim-level study: we generated answers for all 85 answerable test questions (39 original, 46 extended), split them into 340 cited sentences (205 substantive statements and 135 law-name labels), and judged whether the cited section supports each sentence with two automatic judges (a DeBERTa-v3 NLI model, and Mistral 7B as an LLM judge). We also checked deterministically whether the Act named in the sentence matches the cited Act.
+
+Because the two automatic judges disagreed (on the 205 statements the LLM judge found 83\% supported, the NLI model 43\% entailed; agreement 56\%), we added the expert evaluation the reviewer suggested: a law student labelled a stratified sample of 52 cited sentences as supported, partly supported or not supported by the cited section, and as legally correct or not. The expert showed the LLM judge to be unreliable (only 55\% of its ``supported'' sentences were confirmed; Cohen's $\kappa=0.34$, NLI $\kappa=0.19$). Re-weighted to the sampling strata, an estimated 62\% of the substantive statements are supported by the cited section and 69\% are legally correct (30\% and 52\% for law-name labels). The deterministic check is consistent with this: 18 of 83 answers name the repealed IPC/CrPC or the 1986 Act next to a citation of the new code, and none of the six such sentences in the sample was judged supported. We report these figures as they are; they show that a retrieved citation is far from a supported claim, which strengthens the paper's argument for claim-level checking. The labelled sheet is released with the scripts.
+
+\chg Section III-D clarified; new claim-level results and table in Section VI-F (Answer Generation); Limitations and Conclusion revised.\\
+\emph{Scripts:} \texttt{run\_generation\_r2.py}, \texttt{check\_claims.py}.
+
+\subsection*{M5. Ablation study and component contributions}
+\rev{The authors should provide a clearer analysis of the individual contributions of section-aware parsing, hybrid retrieval, multilingual embeddings, reranking, and the English-pivot strategy.}
+\resp We added a leave-one-out ablation: each component is removed from the full configuration D3 while everything else is kept, in English (58 questions) and pooled over six Indian languages (144 question--language pairs), with paired bootstrap tests. Without the multilingual embedder, Indian-language Recall@5 falls from 0.632 to 0 while English is unchanged; with an English-only reranker it falls to 0.181; without reranking by 0.167; without section parsing by 0.174 ($p<0.001$ each); without hybrid fusion it is unchanged. The English pivot adds 0.132. The resulting order of contributions for the target users is multilingual embedder $>$ multilingual reranker $>$ English pivot $\approx$ section parsing $\approx$ reranking $\gg$ hybrid fusion.
+
+\chg New Section VI-D ``Component Contributions (Leave-One-Out)'' with a new table.\\
+\emph{Scripts:} \texttt{configs.py} (configurations L1--L5), \texttt{significance\_pooled.py}.
+
+\subsection*{M6. Abstention threshold calibration}
+\rev{The abstention mechanism declines a substantial proportion of answerable questions, and the development set is small. The authors should evaluate alternative calibration strategies and report the trade-off between correctly answering valid queries and rejecting out-of-corpus questions.}
+\resp We compared five calibration rules (maximum balanced accuracy, split-conformal 90\% coverage, cost-weighted, score margin, and logistic regression on three score features) under stratified five-fold cross-validation repeated 50 times over all 73 English questions, so that no single small development split decides the threshold. We also report the full answer/decline trade-off curve. No rule removes the trade-off; the main limitation is the gate score itself: the multilingual reranker's score separates answerable from out-of-corpus questions worse (AUROC 0.78) than the English reranker's (0.93). Gating with the English reranker on D3's own candidates gives the best cross-validated balanced accuracy (0.83), and for Indian-language questions the gate only transfers with the English pivot.
+
+\chg New paragraph, table and figure in Section VI-E (Abstention); calibration procedure described in Section V.\\
+\emph{Scripts:} \texttt{abstention\_analysis.py}.
+
+\section*{Minor comments}
+
+\textbf{m1.} \rev{The related-work section should more clearly distinguish the proposed system from existing multilingual legal RAG frameworks.}
+\resp We added a paragraph on multilingual and Indian legal RAG systems (LegalRAG, Mina, NyayaRAG, LegalBench-RAG), stating four concrete differences, and extended the comparison table with these systems and an OCR column.
+
+\textbf{m2.} \rev{The methodology should provide additional details about the selection of retrieval thresholds, reranking parameters, and evaluation settings.}
+\resp A new settings table lists every chunking, retrieval, fusion, reranking, abstention, generation and evaluation parameter, and a new paragraph explains how each was chosen; the abstention threshold is the only fitted value.
+
+\textbf{m3.} \rev{Figures 1--3 and Tables II--VII should be checked for readability, consistent formatting, and clear presentation of experimental results.}
+\resp All tables now use the same font size (no scaling) and the same number style; wide tables were shortened; figure legends were enlarged; captions state sample sizes and that translated queries are machine translations. To keep the revised paper within the page limit despite the new experiments, we removed the multilingual bar chart, which repeated the Recall@5 values of the adjacent table, merged two small tables (abstention on the test split; the 13-question generation study) into the text, and shortened the description of the outdated corpus in the Discussion, which the Conclusion now covers.
+
+\textbf{m4.} \rev{The conclusion should clearly distinguish experimentally demonstrated findings from future research directions and acknowledge the implications of outdated legal documents.}
+\resp The conclusion is now divided into ``Demonstrated in our experiments'', ``Not demonstrated, and future work'' and ``Outdated legal documents''. The last explains that retrieval grounding guarantees agreement with the corpus, not with the law in force, identifies the outdated texts in our corpus and the affected questions, and lists what a deployed system needs (versioned corpus, repeal and amendment tracking, an ``as of'' date on answers, re-evaluation after corpus changes).
+
+\end{document}

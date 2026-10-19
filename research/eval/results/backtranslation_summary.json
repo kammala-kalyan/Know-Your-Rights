@@ -1,0 +1,57 @@
+{
+ "threshold": 0.8,
+ "per_lang": {
+  "hi": {
+   "n": 30,
+   "cosine": 0.9395,
+   "chrf": 0.7757,
+   "flagged": 1
+  },
+  "te": {
+   "n": 30,
+   "cosine": 0.9069,
+   "chrf": 0.702,
+   "flagged": 4
+  },
+  "ta": {
+   "n": 30,
+   "cosine": 0.9002,
+   "chrf": 0.7065,
+   "flagged": 4
+  },
+  "kn": {
+   "n": 30,
+   "cosine": 0.928,
+   "chrf": 0.7474,
+   "flagged": 1
+  },
+  "bn": {
+   "n": 30,
+   "cosine": 0.9281,
+   "chrf": 0.7232,
+   "flagged": 1
+  },
+  "mr": {
+   "n": 30,
+   "cosine": 0.9381,
+   "chrf": 0.7751,
+   "flagged": 1
+  }
+ },
+ "retrieval": {
+  "flagged": {
+   "n": 12,
+   "D3_recall@5": 0.3333
+  },
+  "not_flagged": {
+   "n": 132,
+   "D3_recall@5": 0.6591
+  }
+ },
+ "overall": {
+  "n": 180,
+  "cosine": 0.9235,
+  "chrf": 0.7383,
+  "flagged": 12
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "answers": 15,
+ "translations": 90,
+ "per_lang": {
+  "hi": {
+   "citations_kept": 1.0,
+   "answers_all_citations_kept": 1.0,
+   "headings_kept": 1.0,
+   "target_script_share": 1.0,
+   "line_cosine": 0.9447,
+   "lines_flagged": 0.0408,
+   "numbers_kept": 0.7126,
+   "n_lines": 98
+  },
+  "te": {
+   "citations_kept": 1.0,
+   "answers_all_citations_kept": 1.0,
+   "headings_kept": 1.0,
+   "target_script_share": 0.9983,
+   "line_cosine": 0.9276,
+   "lines_flagged": 0.0408,
+   "numbers_kept": 0.7385,
+   "n_lines": 98
+  },
+  "ta": {
+   "citations_kept": 1.0,
+   "answers_all_citations_kept": 1.0,
+   "headings_kept": 1.0,
+   "target_script_share": 1.0,
+   "line_cosine": 0.9258,
+   "lines_flagged": 0.0612,
+   "numbers_kept": 0.7299,
+   "n_lines": 98
+  },
+  "kn": {
+   "citations_kept": 1.0,
+   "answers_all_citations_kept": 1.0,
+   "headings_kept": 1.0,
+   "target_script_share": 1.0,
+   "line_cosine": 0.9291,
+   "lines_flagged": 0.051,
+   "numbers_kept": 0.6954,
+   "n_lines": 98
+  },
+  "bn": {
+   "citations_kept": 1.0,
+   "answers_all_citations_kept": 1.0,
+   "headings_kept": 1.0,
+   "target_script_share": 1.0,
+   "line_cosine": 0.9332,
+   "lines_flagged": 0.051,
+   "numbers_kept": 0.7356,
+   "n_lines": 98
+  },
+  "mr": {
+   "citations_kept": 1.0,
+   "answers_all_citations_kept": 1.0,
+   "headings_kept": 1.0,
+   "target_script_share": 1.0,
+   "line_cosine": 0.9287,
+   "lines_flagged": 0.0714,
+   "numbers_kept": 0.7471,
+   "n_lines": 98
+  }
+ },
+ "overall": {
+  "citations_kept": 1.0,
+  "answers_all_citations_kept": 1.0,
+  "headings_kept": 1.0,
+  "target_script_share": 0.9997,
+  "line_cosine": 0.9315,
+  "lines_flagged": 0.0527,
+  "numbers_kept": 0.7265,
+  "n_lines": 588
+ },
+ "worst_lines": [
+  {
+   "cos": 0.417,
+   "id": "Q052",
+   "lang": "ta",
+   "en": "The Mag",
+   "back": "The Mac"
+  },
+  {
+   "cos": 0.545,
+   "id": "Q028",
+   "lang": "bn",
+   "en": "The Bharatiya Nagarike Suraksha Sanhita (BNSS)",
+   "back": "The Indian Civil Protection Code ( BNSS )"
+  },
+  {
+   "cos": 0.545,
+   "id": "Q028",
+   "lang": "hi",
+   "en": "The Bharatiya Nagarike Suraksha Sanhita (BNSS)",
+   "back": "The Indian Civil Protection Code ( BNSS )"
+  },
+  {
+   "cos": 0.545,
+   "id": "Q028",
+   "lang": "kn",
+   "en": "The Bharatiya Nagarike Suraksha Sanhita (BNSS)",
+   "back": "The Indian Civil Protection Code ( BNSS )"
+  },
+  {
+   "cos": 0.545,
+   "id": "Q028",
+   "lang": "mr",
+   "en": "The Bharatiya Nagarike Suraksha Sanhita (BNSS)",
+   "back": "The Indian Civil Protection Code ( BNSS )"
+  },
+  {
+   "cos": 0.545,
+   "id": "Q028",
+   "lang": "te",
+   "en": "The Bharatiya Nagarike Suraksha Sanhita (BNSS)",
+   "back": "The Indian Civil Protection Code ( BNSS )"
+  },
+  {
+   "cos": 0.562,
+   "id": "Q038",
+   "lang": "kn",
+   "en": "- Forgery",
+   "back": "- Fake"
+  },
+  {
+   "cos": 0.562,
+   "id": "Q038",
+   "lang": "mr",
+   "en": "- Forgery",
+   "back": "- Fake"
+  },
+  {
+   "cos": 0.651,
+   "id": "Q017",
+   "lang": "mr",
+   "en": "- Rash driving or riding on a public way",
+   "back": "Driving in a hurry or driving on a public road"
+  },
+  {
+   "cos": 0.663,
+   "id": "Q017",
+   "lang": "bn",
+   "en": "- Rash driving or riding on a public way",
+   "back": "reckless driving or driving in public"
+  }
+ ]
+}

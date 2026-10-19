@@ -1,0 +1,89 @@
+{
+ "by_condition": {
+  "scan": {
+   "n": 8,
+   "cer": 0.009,
+   "wer": 0.0118,
+   "word_recall": 0.9945,
+   "number_recall": 0.9775,
+   "pages_with_spurious_number": 0,
+   "spurious_numbers_per_page": 0.0,
+   "term_recall": 1.0,
+   "section_recall": 1.0,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0,
+   "errors": 0
+  },
+  "phone_flat": {
+   "n": 8,
+   "cer": 0.0105,
+   "wer": 0.0139,
+   "word_recall": 0.9939,
+   "number_recall": 0.9815,
+   "pages_with_spurious_number": 1,
+   "spurious_numbers_per_page": 0.125,
+   "term_recall": 1.0,
+   "section_recall": 1.0,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0,
+   "errors": 0
+  },
+  "phone_angle": {
+   "n": 8,
+   "cer": 0.029,
+   "wer": 0.0316,
+   "word_recall": 0.9945,
+   "number_recall": 0.9817,
+   "pages_with_spurious_number": 1,
+   "spurious_numbers_per_page": 0.5,
+   "term_recall": 1.0,
+   "section_recall": 1.0,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0,
+   "errors": 0
+  },
+  "phone_lowlight": {
+   "n": 8,
+   "cer": 0.0187,
+   "wer": 0.0224,
+   "word_recall": 0.9936,
+   "number_recall": 0.9775,
+   "pages_with_spurious_number": 3,
+   "spurious_numbers_per_page": 0.5,
+   "term_recall": 1.0,
+   "section_recall": 1.0,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0,
+   "errors": 0
+  },
+  "phone_folded": {
+   "n": 8,
+   "cer": 0.0104,
+   "wer": 0.0138,
+   "word_recall": 0.9938,
+   "number_recall": 0.9775,
+   "pages_with_spurious_number": 1,
+   "spurious_numbers_per_page": 0.125,
+   "term_recall": 1.0,
+   "section_recall": 0.9375,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0,
+   "errors": 0
+  },
+  "whatsapp": {
+   "n": 8,
+   "cer": 0.0158,
+   "wer": 0.0188,
+   "word_recall": 0.9946,
+   "number_recall": 0.9775,
+   "pages_with_spurious_number": 1,
+   "spurious_numbers_per_page": 0.875,
+   "term_recall": 1.0,
+   "section_recall": 1.0,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0,
+   "errors": 0
+  }
+ },
+ "wrong_section_examples": []
+}

@@ -1,0 +1,648 @@
+{
+ "config": "A0_original",
+ "n": 73,
+ "n_answerable": 58,
+ "n_ooc": 15,
+ "auroc": {
+  "top_score": 0.8506,
+  "margin": 0.5253,
+  "mean_top5": 0.8586
+ },
+ "split": {
+  "ba_max": {
+   "threshold": -2.2134,
+   "answer_rate": 0.5897,
+   "decline_rate": 0.9,
+   "balanced_acc": 0.7449,
+   "n_answerable": 39,
+   "n_ooc": 10
+  },
+  "cov90": {
+   "threshold": -3.864,
+   "answer_rate": 0.7692,
+   "decline_rate": 0.8,
+   "balanced_acc": 0.7846,
+   "n_answerable": 39,
+   "n_ooc": 10
+  },
+  "cost75": {
+   "threshold": -4.3048,
+   "answer_rate": 0.7949,
+   "decline_rate": 0.7,
+   "balanced_acc": 0.7474,
+   "n_answerable": 39,
+   "n_ooc": 10
+  },
+  "margin": {
+   "threshold": 1.6128,
+   "answer_rate": 0.3333,
+   "decline_rate": 0.6,
+   "balanced_acc": 0.4667,
+   "n_answerable": 39,
+   "n_ooc": 10
+  },
+  "logreg": {
+   "threshold": null,
+   "answer_rate": 0.7179,
+   "decline_rate": 0.9,
+   "balanced_acc": 0.809,
+   "n_answerable": 39,
+   "n_ooc": 10
+  }
+ },
+ "cv": {
+  "ba_max": {
+   "answer_rate": {
+    "mean": 0.7231,
+    "sd": 0.0352
+   },
+   "decline_rate": {
+    "mean": 0.6907,
+    "sd": 0.0437
+   },
+   "balanced_acc": {
+    "mean": 0.7069,
+    "sd": 0.0188
+   }
+  },
+  "cov90": {
+   "answer_rate": {
+    "mean": 0.9152,
+    "sd": 0.0128
+   },
+   "decline_rate": {
+    "mean": 0.4907,
+    "sd": 0.0346
+   },
+   "balanced_acc": {
+    "mean": 0.7029,
+    "sd": 0.018
+   }
+  },
+  "cost75": {
+   "answer_rate": {
+    "mean": 0.8914,
+    "sd": 0.0193
+   },
+   "decline_rate": {
+    "mean": 0.4533,
+    "sd": 0.0533
+   },
+   "balanced_acc": {
+    "mean": 0.6724,
+    "sd": 0.0249
+   }
+  },
+  "margin": {
+   "answer_rate": {
+    "mean": 0.4262,
+    "sd": 0.0572
+   },
+   "decline_rate": {
+    "mean": 0.564,
+    "sd": 0.0669
+   },
+   "balanced_acc": {
+    "mean": 0.4951,
+    "sd": 0.0227
+   }
+  },
+  "logreg": {
+   "answer_rate": {
+    "mean": 0.7386,
+    "sd": 0.0187
+   },
+   "decline_rate": {
+    "mean": 0.7813,
+    "sd": 0.0299
+   },
+   "balanced_acc": {
+    "mean": 0.76,
+    "sd": 0.0179
+   }
+  }
+ },
+ "multilingual_transfer": {
+  "A0_original": {
+   "ba_max": {
+    "threshold": -2.6773,
+    "answer_rate": 0.0,
+    "decline_rate": 1.0,
+    "per_lang": {
+     "hi": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "te": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "ta": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "kn": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "bn": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "mr": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     }
+    }
+   },
+   "cov90": {
+    "threshold": -5.8671,
+    "answer_rate": 0.4514,
+    "decline_rate": 0.6667,
+    "per_lang": {
+     "hi": {
+      "answer_rate": 0.75,
+      "decline_rate": 0.6667,
+      "balanced_acc": 0.7083,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "te": {
+      "answer_rate": 0.0833,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5417,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "ta": {
+      "answer_rate": 0.1667,
+      "decline_rate": 0.6667,
+      "balanced_acc": 0.4167,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "kn": {
+      "answer_rate": 0.0833,
+      "decline_rate": 0.8333,
+      "balanced_acc": 0.4583,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "bn": {
+      "answer_rate": 0.9167,
+      "decline_rate": 0.3333,
+      "balanced_acc": 0.625,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "mr": {
+      "answer_rate": 0.7083,
+      "decline_rate": 0.5,
+      "balanced_acc": 0.6042,
+      "n_answerable": 24,
+      "n_ooc": 6
+     }
+    }
+   },
+   "cost75": {
+    "threshold": -4.6324,
+    "answer_rate": 0.0694,
+    "decline_rate": 1.0,
+    "per_lang": {
+     "hi": {
+      "answer_rate": 0.125,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5625,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "te": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "ta": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "kn": {
+      "answer_rate": 0.0,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "bn": {
+      "answer_rate": 0.125,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5625,
+      "n_answerable": 24,
+      "n_ooc": 6
+     },
+     "mr": {
+      "answer_rate": 0.1667,
+      "decline_rate": 1.0,
+      "balanced_acc": 0.5833,
+      "n_answerable": 24,
+      "n_ooc": 6
+     }
+    }
+   }
+  }
+ },
+ "tradeoff_top_score": [
+  {
+   "threshold": -10.3504,
+   "answer_rate": 1.0,
+   "decline_rate": 0.0
+  },
+  {
+   "threshold": -8.8098,
+   "answer_rate": 1.0,
+   "decline_rate": 0.0667
+  },
+  {
+   "threshold": -8.24,
+   "answer_rate": 1.0,
+   "decline_rate": 0.1333
+  },
+  {
+   "threshold": -8.1051,
+   "answer_rate": 0.9828,
+   "decline_rate": 0.1333
+  },
+  {
+   "threshold": -7.9956,
+   "answer_rate": 0.9655,
+   "decline_rate": 0.1333
+  },
+  {
+   "threshold": -7.9635,
+   "answer_rate": 0.9655,
+   "decline_rate": 0.2
+  },
+  {
+   "threshold": -7.274,
+   "answer_rate": 0.9655,
+   "decline_rate": 0.2667
+  },
+  {
+   "threshold": -6.5554,
+   "answer_rate": 0.9655,
+   "decline_rate": 0.3333
+  },
+  {
+   "threshold": -6.4499,
+   "answer_rate": 0.9655,
+   "decline_rate": 0.4
+  },
+  {
+   "threshold": -6.3185,
+   "answer_rate": 0.9483,
+   "decline_rate": 0.4
+  },
+  {
+   "threshold": -6.1766,
+   "answer_rate": 0.9483,
+   "decline_rate": 0.4667
+  },
+  {
+   "threshold": -5.9924,
+   "answer_rate": 0.931,
+   "decline_rate": 0.4667
+  },
+  {
+   "threshold": -5.7798,
+   "answer_rate": 0.9138,
+   "decline_rate": 0.4667
+  },
+  {
+   "threshold": -5.5931,
+   "answer_rate": 0.9138,
+   "decline_rate": 0.5333
+  },
+  {
+   "threshold": -5.3158,
+   "answer_rate": 0.8966,
+   "decline_rate": 0.5333
+  },
+  {
+   "threshold": -4.9417,
+   "answer_rate": 0.8966,
+   "decline_rate": 0.6
+  },
+  {
+   "threshold": -4.6324,
+   "answer_rate": 0.8966,
+   "decline_rate": 0.6667
+  },
+  {
+   "threshold": -4.4959,
+   "answer_rate": 0.8793,
+   "decline_rate": 0.6667
+  },
+  {
+   "threshold": -4.4418,
+   "answer_rate": 0.8621,
+   "decline_rate": 0.6667
+  },
+  {
+   "threshold": -4.3195,
+   "answer_rate": 0.8448,
+   "decline_rate": 0.6667
+  },
+  {
+   "threshold": -4.063,
+   "answer_rate": 0.8448,
+   "decline_rate": 0.7333
+  },
+  {
+   "threshold": -3.8811,
+   "answer_rate": 0.8276,
+   "decline_rate": 0.7333
+  },
+  {
+   "threshold": -3.8011,
+   "answer_rate": 0.8103,
+   "decline_rate": 0.7333
+  },
+  {
+   "threshold": -3.6809,
+   "answer_rate": 0.7931,
+   "decline_rate": 0.7333
+  },
+  {
+   "threshold": -3.5818,
+   "answer_rate": 0.7759,
+   "decline_rate": 0.7333
+  },
+  {
+   "threshold": -3.5309,
+   "answer_rate": 0.7586,
+   "decline_rate": 0.7333
+  },
+  {
+   "threshold": -3.4448,
+   "answer_rate": 0.7586,
+   "decline_rate": 0.8
+  },
+  {
+   "threshold": -3.3084,
+   "answer_rate": 0.7414,
+   "decline_rate": 0.8
+  },
+  {
+   "threshold": -3.1545,
+   "answer_rate": 0.7241,
+   "decline_rate": 0.8
+  },
+  {
+   "threshold": -2.9747,
+   "answer_rate": 0.7069,
+   "decline_rate": 0.8
+  },
+  {
+   "threshold": -2.8647,
+   "answer_rate": 0.7069,
+   "decline_rate": 0.8667
+  },
+  {
+   "threshold": -2.8208,
+   "answer_rate": 0.6897,
+   "decline_rate": 0.8667
+  },
+  {
+   "threshold": -2.7755,
+   "answer_rate": 0.6724,
+   "decline_rate": 0.8667
+  },
+  {
+   "threshold": -2.7217,
+   "answer_rate": 0.6552,
+   "decline_rate": 0.8667
+  },
+  {
+   "threshold": -2.6773,
+   "answer_rate": 0.6552,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -2.5564,
+   "answer_rate": 0.6379,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -2.0925,
+   "answer_rate": 0.6207,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -1.7311,
+   "answer_rate": 0.6034,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -1.585,
+   "answer_rate": 0.5862,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -1.3717,
+   "answer_rate": 0.569,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -1.243,
+   "answer_rate": 0.5517,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -1.0821,
+   "answer_rate": 0.5345,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.6642,
+   "answer_rate": 0.5172,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.2926,
+   "answer_rate": 0.5,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.2021,
+   "answer_rate": 0.4828,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.1648,
+   "answer_rate": 0.4655,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.1545,
+   "answer_rate": 0.4483,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.1045,
+   "answer_rate": 0.431,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": -0.0091,
+   "answer_rate": 0.4138,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.2117,
+   "answer_rate": 0.3966,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.3897,
+   "answer_rate": 0.3793,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.4063,
+   "answer_rate": 0.3621,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.4803,
+   "answer_rate": 0.3448,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.5534,
+   "answer_rate": 0.3276,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.6403,
+   "answer_rate": 0.3103,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 0.89,
+   "answer_rate": 0.2931,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 1.318,
+   "answer_rate": 0.2759,
+   "decline_rate": 0.9333
+  },
+  {
+   "threshold": 1.81,
+   "answer_rate": 0.2759,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 2.0922,
+   "answer_rate": 0.2586,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 2.1709,
+   "answer_rate": 0.2414,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 2.2062,
+   "answer_rate": 0.2241,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 2.7668,
+   "answer_rate": 0.2069,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 3.4737,
+   "answer_rate": 0.1897,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 3.647,
+   "answer_rate": 0.1724,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 3.9561,
+   "answer_rate": 0.1552,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 4.276,
+   "answer_rate": 0.1379,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 4.5558,
+   "answer_rate": 0.1207,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 4.8649,
+   "answer_rate": 0.1034,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 5.4251,
+   "answer_rate": 0.0862,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 5.9516,
+   "answer_rate": 0.069,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 6.2946,
+   "answer_rate": 0.0517,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 6.7466,
+   "answer_rate": 0.0345,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 7.0522,
+   "answer_rate": 0.0172,
+   "decline_rate": 1.0
+  },
+  {
+   "threshold": 8.2239,
+   "answer_rate": 0.0,
+   "decline_rate": 1.0
+  }
+ ]
+}

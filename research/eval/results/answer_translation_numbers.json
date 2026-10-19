@@ -1,0 +1,178 @@
+{
+ "per_lang": {
+  "hi": {
+   "numbers": 42,
+   "kept": 39,
+   "lines_with_numbers": 29,
+   "dropped_lines": 3
+  },
+  "te": {
+   "numbers": 42,
+   "kept": 34,
+   "lines_with_numbers": 29,
+   "substituted_lines": 4
+  },
+  "ta": {
+   "numbers": 42,
+   "kept": 38,
+   "lines_with_numbers": 29,
+   "dropped_lines": 1,
+   "substituted_lines": 2
+  },
+  "kn": {
+   "numbers": 42,
+   "kept": 37,
+   "dropped_lines": 4,
+   "lines_with_numbers": 29,
+   "substituted_lines": 1
+  },
+  "bn": {
+   "numbers": 42,
+   "kept": 38,
+   "lines_with_numbers": 29,
+   "dropped_lines": 2,
+   "substituted_lines": 2
+  },
+  "mr": {
+   "numbers": 42,
+   "kept": 38,
+   "lines_with_numbers": 29,
+   "substituted_lines": 3
+  }
+ },
+ "all": {
+  "numbers": 252,
+  "kept": 224,
+  "lines_with_numbers": 174,
+  "dropped_lines": 10,
+  "substituted_lines": 12
+ },
+ "substitutions": [
+  [
+   "Q008",
+   "te",
+   [
+    "64",
+    "65",
+    "70",
+    "69"
+   ],
+   [
+    "64657069"
+   ]
+  ],
+  [
+   "Q047",
+   "te",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "te",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "ta",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "kn",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "bn",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "bn",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "mr",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q047",
+   "mr",
+   [
+    "146"
+   ],
+   [
+    "145"
+   ]
+  ],
+  [
+   "Q049",
+   "te",
+   [
+    "4",
+    "6"
+   ],
+   [
+    "46"
+   ]
+  ],
+  [
+   "Q049",
+   "ta",
+   [
+    "4",
+    "6"
+   ],
+   [
+    "46"
+   ]
+  ],
+  [
+   "Q049",
+   "mr",
+   [
+    "4",
+    "6"
+   ],
+   [
+    "46"
+   ]
+  ]
+ ]
+}

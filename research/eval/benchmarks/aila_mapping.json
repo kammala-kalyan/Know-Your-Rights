@@ -1,0 +1,1381 @@
+{
+ "S1": {
+  "title": "Power of High Courts to issue certain writs",
+  "match": "CONST:225",
+  "best": "CONST:225",
+  "containment": 0.948,
+  "n_grams": 365
+ },
+ "S2": {
+  "title": "Punishment for murder",
+  "match": "BNS:103",
+  "best": "BNS:103",
+  "containment": 0.533,
+  "n_grams": 30
+ },
+ "S3": {
+  "title": "Equality before law",
+  "match": "CONST:14",
+  "best": "CONST:14",
+  "containment": 1.0,
+  "n_grams": 21
+ },
+ "S4": {
+  "title": "Special leave to appeal by the Supreme Court",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 1.0,
+  "n_grams": 65
+ },
+ "S5": {
+  "title": "Remedies for enforcement of rights conferred by this Part",
+  "match": "CONST:32",
+  "best": "CONST:32",
+  "containment": 0.965,
+  "n_grams": 115
+ },
+ "S6": {
+  "title": "Acts done by several persons in furtherance of common intention",
+  "match": "BNS:3",
+  "best": "BNS:3",
+  "containment": 0.795,
+  "n_grams": 44
+ },
+ "S7": {
+  "title": "Protection of certain rights regarding freedom of speech, etc.",
+  "match": "CONST:19",
+  "best": "CONST:19",
+  "containment": 0.863,
+  "n_grams": 364
+ },
+ "S8": {
+  "title": "Power of superintendence over all courts by the High Court",
+  "match": "CONST:227",
+  "best": "CONST:227",
+  "containment": 0.838,
+  "n_grams": 216
+ },
+ "S9": {
+  "title": "Protection of life and personal liberty",
+  "match": "CONST:21",
+  "best": "CONST:21",
+  "containment": 1.0,
+  "n_grams": 15
+ },
+ "S10": {
+  "title": "Equality of opportunity in matters of public employment",
+  "match": "CONST:16",
+  "best": "CONST:16",
+  "containment": 0.889,
+  "n_grams": 368
+ },
+ "S11": {
+  "title": "Every member of unlawful assembly guilty of offence committed in prosecution of common object",
+  "match": "BNS:190",
+  "best": "BNS:190",
+  "containment": 0.935,
+  "n_grams": 62
+ },
+ "S12": {
+  "title": "Punishment of criminal conspiracy",
+  "match": "BNS:61",
+  "best": "BNS:61",
+  "containment": 0.762,
+  "n_grams": 101
+ },
+ "S13": {
+  "title": "Attempt to murder",
+  "match": "BNS:109",
+  "best": "BNS:109",
+  "containment": 0.816,
+  "n_grams": 299
+ },
+ "S14": {
+  "title": "Publication of preliminary notification and powers of officers thereupon",
+  "match": null,
+  "best": "MVA:100",
+  "containment": 0.029,
+  "n_grams": 315
+ },
+ "S15": {
+  "title": "Rioting, armed with deadly weapon",
+  "match": "BNS:191",
+  "best": "BNS:191",
+  "containment": 0.913,
+  "n_grams": 46
+ },
+ "S16": {
+  "title": "Recruitment and conditions of service of persons serving the Union or a State",
+  "match": null,
+  "best": "CONST:89",
+  "containment": 0.272,
+  "n_grams": 136
+ },
+ "S17": {
+  "title": "Appellate jurisdiction of Supreme Court in appeals from High Courts in regard to civil matters",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 0.905,
+  "n_grams": 158
+ },
+ "S18": {
+  "title": "Enforcement of decrees and orders of Supreme Court and orders as to discovery, etc.",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 0.954,
+  "n_grams": 151
+ },
+ "S19": {
+  "title": "Punishment for voluntarily causing hurt",
+  "match": "BNS:115",
+  "best": "BNS:115",
+  "containment": 0.838,
+  "n_grams": 37
+ },
+ "S20": {
+  "title": "Cheating and dishonestly inducing delivery of property",
+  "match": "BNS:318",
+  "best": "BNS:318",
+  "containment": 1.0,
+  "n_grams": 70
+ },
+ "S21": {
+  "title": "Punishment for rioting",
+  "match": "BNS:191",
+  "best": "BNS:191",
+  "containment": 1.0,
+  "n_grams": 25
+ },
+ "S22": {
+  "title": "Dismissal, removal or reduction in rank of persons employed in civil capacities under the Union or a State",
+  "match": null,
+  "best": "CONST:229",
+  "containment": 0.07,
+  "n_grams": 344
+ },
+ "S23": {
+  "title": "Saving of inherent power of High Court",
+  "match": "BNSS:528",
+  "best": "BNSS:528",
+  "containment": 0.816,
+  "n_grams": 49
+ },
+ "S24": {
+  "title": "Voluntarily causing hurt by dangerous weapons or means",
+  "match": "BNS:118",
+  "best": "BNS:118",
+  "containment": 0.881,
+  "n_grams": 101
+ },
+ "S25": {
+  "title": "Husband or relative of husband of a woman subjecting her to cruelty",
+  "match": "BNS:86",
+  "best": "BNS:86",
+  "containment": 0.62,
+  "n_grams": 129
+ },
+ "S26": {
+  "title": "Causing disappearance of evidence of offence, or giving false information to screen offender",
+  "match": "BNS:238",
+  "best": "BNS:238",
+  "containment": 0.783,
+  "n_grams": 212
+ },
+ "S27": {
+  "title": "Procedure and powers of special Judge",
+  "match": null,
+  "best": "BNSS:343",
+  "containment": 0.184,
+  "n_grams": 294
+ },
+ "S28": {
+  "title": "Punishment for rape",
+  "match": "BNS:64",
+  "best": "BNS:64",
+  "containment": 0.901,
+  "n_grams": 514
+ },
+ "S29": {
+  "title": "Power to examine the accused",
+  "match": "BNSS:351",
+  "best": "BNSS:351",
+  "containment": 0.917,
+  "n_grams": 229
+ },
+ "S30": {
+  "title": "Definition",
+  "match": "CONST:12",
+  "best": "CONST:12",
+  "containment": 1.0,
+  "n_grams": 45
+ },
+ "S31": {
+  "title": "Protection against arrest and detention in certain cases",
+  "match": "CONST:22",
+  "best": "CONST:22",
+  "containment": 0.893,
+  "n_grams": 531
+ },
+ "S33": {
+  "title": "Procedure where Court considers that case should not be dealt with under section 480",
+  "match": "BNSS:385",
+  "best": "BNSS:385",
+  "containment": 0.866,
+  "n_grams": 164
+ },
+ "S34": {
+  "title": "Voluntarily causing grievous hurt by dangerous weapons or means",
+  "match": "BNS:118",
+  "best": "BNS:118",
+  "containment": 0.855,
+  "n_grams": 124
+ },
+ "S35": {
+  "title": "Punishment for certain offences",
+  "match": null,
+  "best": "BNS:111",
+  "containment": 0.046,
+  "n_grams": 835
+ },
+ "S36": {
+  "title": "Punishable for using arms, etc.-",
+  "match": null,
+  "best": "BNS:111",
+  "containment": 0.341,
+  "n_grams": 91
+ },
+ "S37": {
+  "title": "Dishonour of cheque for insufficiency, etc., of funds in the account",
+  "match": null,
+  "best": "MVA:185",
+  "containment": 0.055,
+  "n_grams": 292
+ },
+ "S38": {
+  "title": "Second appeal",
+  "match": null,
+  "best": "CPA:51",
+  "containment": 0.451,
+  "n_grams": 195
+ },
+ "S39": {
+  "title": "Criminal misconduct by a public servant",
+  "match": null,
+  "best": "BNS:68",
+  "containment": 0.055,
+  "n_grams": 363
+ },
+ "S40": {
+  "title": "Forgery for purpose of cheating",
+  "match": "BNS:336",
+  "best": "BNS:336",
+  "containment": 0.741,
+  "n_grams": 54
+ },
+ "S41": {
+  "title": "Using as genuine a forged document or electronic record",
+  "match": "BNS:340",
+  "best": "BNS:340",
+  "containment": 0.714,
+  "n_grams": 56
+ },
+ "S42": {
+  "title": "Reference of disputes to Boards, Courts or Tribunals",
+  "match": null,
+  "best": "CPA:38",
+  "containment": 0.019,
+  "n_grams": 1602
+ },
+ "S43": {
+  "title": "Murder",
+  "match": "BNS:101",
+  "best": "BNS:101",
+  "containment": 0.933,
+  "n_grams": 1032
+ },
+ "S44": {
+  "title": "Protection in respect of conviction for offences",
+  "match": "CONST:20",
+  "best": "CONST:20",
+  "containment": 1.0,
+  "n_grams": 74
+ },
+ "S45": {
+  "title": "Prohibition of discrimination on grounds of religion, race, caste, sex or place of birth",
+  "match": "CONST:14",
+  "best": "CONST:14",
+  "containment": 0.931,
+  "n_grams": 202
+ },
+ "S46": {
+  "title": "Certain principles of policy to be followed by the State",
+  "match": "CONST:39",
+  "best": "CONST:39",
+  "containment": 0.902,
+  "n_grams": 174
+ },
+ "S47": {
+  "title": "Extension of prescribed period in certain cases",
+  "match": null,
+  "best": "CPA:71",
+  "containment": 0.067,
+  "n_grams": 89
+ },
+ "S48": {
+  "title": "Dowry death",
+  "match": "BNS:80",
+  "best": "BNS:80",
+  "containment": 0.883,
+  "n_grams": 137
+ },
+ "S49": {
+  "title": "Forgery of valuable security, will, etc",
+  "match": "BNS:338",
+  "best": "BNS:338",
+  "containment": 0.832,
+  "n_grams": 125
+ },
+ "S50": {
+  "title": "Law declared by Supreme Court to be binding on all courts",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 1.0,
+  "n_grams": 15
+ },
+ "S51": {
+  "title": "Punishment for culpable homicide not amounting to murder",
+  "match": "BNS:105",
+  "best": "BNS:105",
+  "containment": 0.757,
+  "n_grams": 111
+ },
+ "S52": {
+  "title": "Criminal breach of trust by public servant, or by banker, merchant or agent",
+  "match": "BNS:316",
+  "best": "BNS:316",
+  "containment": 0.839,
+  "n_grams": 87
+ },
+ "S53": {
+  "title": "Punishment for criminal breach of trust",
+  "match": "BNS:316",
+  "best": "BNS:316",
+  "containment": 0.846,
+  "n_grams": 26
+ },
+ "S54": {
+  "title": "Punishment for criminal intimidation",
+  "match": null,
+  "best": "BNS:351",
+  "containment": 0.486,
+  "n_grams": 146
+ },
+ "S55": {
+  "title": "Lists of common and special jurors",
+  "match": null,
+  "best": "BNSS:194",
+  "containment": 0.027,
+  "n_grams": 185
+ },
+ "S56": {
+  "title": "Declaration that land is required for a public purpose",
+  "match": null,
+  "best": "MVA:100",
+  "containment": 0.037,
+  "n_grams": 620
+ },
+ "S57": {
+  "title": "Revision",
+  "match": null,
+  "best": "BNSS:440",
+  "containment": 0.061,
+  "n_grams": 980
+ },
+ "S59": {
+  "title": "Formation of new States and alteration of areas, boundaries or names of existing States",
+  "match": "CONST:2",
+  "best": "CONST:2",
+  "containment": 0.9,
+  "n_grams": 260
+ },
+ "S60": {
+  "title": "Subject-matter of laws made by Parliament and by the Legislatures of States",
+  "match": "CONST:244",
+  "best": "CONST:244",
+  "containment": 0.885,
+  "n_grams": 157
+ },
+ "S61": {
+  "title": "Laws inconsistent with or in derogation of the fundamental rights Right of Equality",
+  "match": "CONST:12",
+  "best": "CONST:12",
+  "containment": 0.931,
+  "n_grams": 174
+ },
+ "S62": {
+  "title": "Punishment of abetment if the act abetted is committed in consequence, and where no express provision is made for its punishment",
+  "match": "BNS:49",
+  "best": "BNS:49",
+  "containment": 0.727,
+  "n_grams": 205
+ },
+ "S63": {
+  "title": "Abetment of suicide",
+  "match": "BNS:108",
+  "best": "BNS:108",
+  "containment": 1.0,
+  "n_grams": 33
+ },
+ "S64": {
+  "title": "Punishment for voluntarily causing grievous hurt",
+  "match": "BNS:117",
+  "best": "BNS:117",
+  "containment": 0.912,
+  "n_grams": 34
+ },
+ "S65": {
+  "title": "Appointment of arbitrators",
+  "match": null,
+  "best": "CONST:229",
+  "containment": 0.027,
+  "n_grams": 876
+ },
+ "S66": {
+  "title": "Duration of certain leases in absence of written contract or local usage",
+  "match": null,
+  "best": "BNSS:356",
+  "containment": 0.052,
+  "n_grams": 286
+ },
+ "S67": {
+  "title": "Definitions",
+  "match": null,
+  "best": "CPA:2",
+  "containment": 0.017,
+  "n_grams": 3322
+ },
+ "S68": {
+  "title": "Written statements to be signed and verified",
+  "match": null,
+  "best": "BNSS:207",
+  "containment": 0.071,
+  "n_grams": 28
+ },
+ "S69": {
+  "title": "Appellate jurisdiction of Supreme Court in regard to criminal matters",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 0.931,
+  "n_grams": 174
+ },
+ "S70": {
+  "title": "Procedure if only plaintiff appears",
+  "match": null,
+  "best": "BNSS:392",
+  "containment": 0.019,
+  "n_grams": 155
+ },
+ "S71": {
+  "title": "Appellate jurisdiction of Supreme Court in appeals from High Courts in certain cases",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 0.731,
+  "n_grams": 171
+ },
+ "S72": {
+  "title": "Reference to Court",
+  "match": null,
+  "best": "CONST:44",
+  "containment": 0.027,
+  "n_grams": 146
+ },
+ "S73": {
+  "title": "Laws made under articles 2 and 3 to provide for the amendment of the First and the Fourth Schedules and supplemental, incidental and consequential matters",
+  "match": "CONST:2",
+  "best": "CONST:2",
+  "containment": 1.0,
+  "n_grams": 90
+ },
+ "S74": {
+  "title": "Conditions precedent to retrenchment of workmen",
+  "match": null,
+  "best": "MVA:58",
+  "containment": 0.045,
+  "n_grams": 156
+ },
+ "S75": {
+  "title": "Effect of repeal",
+  "match": null,
+  "best": "BNS:358",
+  "containment": 0.225,
+  "n_grams": 169
+ },
+ "S76": {
+  "title": "Punishment for wrongful restraint",
+  "match": "BNS:126",
+  "best": "BNS:126",
+  "containment": 0.862,
+  "n_grams": 29
+ },
+ "S77": {
+  "title": "Restrictions as to imposition of tax on the sale or purchase of goods",
+  "match": null,
+  "best": "CONST:244",
+  "containment": 0.157,
+  "n_grams": 140
+ },
+ "S78": {
+  "title": "Saving of inherent powers of Court",
+  "match": null,
+  "best": "BNSS:528",
+  "containment": 0.395,
+  "n_grams": 38
+ },
+ "S79": {
+  "title": "Freedom of trade, commerce and intercourse",
+  "match": null,
+  "best": "CONST:44",
+  "containment": 0.353,
+  "n_grams": 17
+ },
+ "S80": {
+  "title": "Punishment for wrongful confinement",
+  "match": "BNS:127",
+  "best": "BNS:127",
+  "containment": 0.9,
+  "n_grams": 30
+ },
+ "S81": {
+  "title": "Enlarged appellate jurisdiction of Supreme Court in regard to criminal matters",
+  "match": "CONST:131",
+  "best": "CONST:131",
+  "containment": 0.612,
+  "n_grams": 103
+ },
+ "S82": {
+  "title": "Powers to control production, supply, distribution, etc., of essential commodities",
+  "match": null,
+  "best": "CPA:2",
+  "containment": 0.017,
+  "n_grams": 2896
+ },
+ "S83": {
+  "title": "Examination of witnesses by police",
+  "match": "BNSS:180",
+  "best": "BNSS:180",
+  "containment": 0.796,
+  "n_grams": 240
+ },
+ "S84": {
+  "title": "Inconsistency between laws made by Parliament and laws made by the Legislatures of States",
+  "match": "CONST:244",
+  "best": "CONST:244",
+  "containment": 0.947,
+  "n_grams": 207
+ },
+ "S85": {
+  "title": "Citizenship at the commencement of the Constitution",
+  "match": "CONST:5",
+  "best": "CONST:5",
+  "containment": 1.0,
+  "n_grams": 56
+ },
+ "S86": {
+  "title": "Punishment of offences committed beyond, but which by law may be tried within, India",
+  "match": null,
+  "best": "BNS:1",
+  "containment": 0.366,
+  "n_grams": 93
+ },
+ "S87": {
+  "title": "Definitions",
+  "match": null,
+  "best": "BNS:2",
+  "containment": 0.028,
+  "n_grams": 2196
+ },
+ "S88": {
+  "title": "House-trespass after preparation for hurt, assault or wrongful restraint",
+  "match": "BNS:333",
+  "best": "BNS:333",
+  "containment": 1.0,
+  "n_grams": 59
+ },
+ "S89": {
+  "title": "Exclusion of time of proceeding bona fide in court without jurisdiction",
+  "match": null,
+  "best": "BNSS:516",
+  "containment": 0.185,
+  "n_grams": 243
+ },
+ "S90": {
+  "title": "Court, if satisfied that agreement was executed in good faith, may pronounce judgment",
+  "match": null,
+  "best": "BNSS:113",
+  "containment": 0.032,
+  "n_grams": 124
+ },
+ "S91": {
+  "title": "Extent of executive power of State",
+  "match": "CONST:162",
+  "best": "CONST:162",
+  "containment": 1.0,
+  "n_grams": 78
+ },
+ "S92": {
+  "title": "Kidnapping or abducting in order to murder",
+  "match": "BNS:140",
+  "best": "BNS:140",
+  "containment": 0.738,
+  "n_grams": 141
+ },
+ "S93": {
+  "title": "Application to file in Court arbitration agreement",
+  "match": null,
+  "best": "CONST:244",
+  "containment": 0.028,
+  "n_grams": 252
+ },
+ "S94": {
+  "title": "Punishment for false evidence",
+  "match": "BNS:229",
+  "best": "BNS:229",
+  "containment": 0.761,
+  "n_grams": 201
+ },
+ "S95": {
+  "title": "Public servant taking gratification other than legal remuneration in respect of an official Act",
+  "match": null,
+  "best": "BNS:170",
+  "containment": 0.068,
+  "n_grams": 367
+ },
+ "S96": {
+  "title": "Freedom of conscience and free profession, practice and propagation of religion",
+  "match": "CONST:24",
+  "best": "CONST:24",
+  "containment": 0.974,
+  "n_grams": 156
+ },
+ "S97": {
+  "title": "Definitions",
+  "match": null,
+  "best": "CONST:131",
+  "containment": 0.051,
+  "n_grams": 1198
+ },
+ "S98": {
+  "title": "Application for compensation",
+  "match": "MVA:166",
+  "best": "MVA:166",
+  "containment": 0.906,
+  "n_grams": 267
+ },
+ "S99": {
+  "title": "Power to make orders detaining certain persons",
+  "match": null,
+  "best": "BNSS:187",
+  "containment": 0.038,
+  "n_grams": 315
+ },
+ "S100": {
+  "title": "State to secure a social order for the promotion of welfare of the people",
+  "match": "CONST:37",
+  "best": "CONST:37",
+  "containment": 0.762,
+  "n_grams": 101
+ },
+ "S101": {
+  "title": "Grounds for setting aside award",
+  "match": null,
+  "best": "MVA:81",
+  "containment": 0.109,
+  "n_grams": 64
+ },
+ "S102": {
+  "title": "Matters to be considered in determining compensation",
+  "match": null,
+  "best": "MVA:100",
+  "containment": 0.087,
+  "n_grams": 334
+ },
+ "S103": {
+  "title": "Freedom to manage religious affairs",
+  "match": "CONST:26",
+  "best": "CONST:26",
+  "containment": 0.945,
+  "n_grams": 55
+ },
+ "S104": {
+  "title": "Report of police officer on completion of investigation",
+  "match": "BNSS:193",
+  "best": "BNSS:193",
+  "containment": 0.757,
+  "n_grams": 606
+ },
+ "S105": {
+  "title": "Land acquisition process under Act No. 1 of 1894 shall be deemed to have lapsed in certain cases",
+  "match": null,
+  "best": "MVA:161",
+  "containment": 0.045,
+  "n_grams": 201
+ },
+ "S106": {
+  "title": "Right of minorities to establish and administer educational institutions",
+  "match": "CONST:29",
+  "best": "CONST:29",
+  "containment": 0.771,
+  "n_grams": 131
+ },
+ "S107": {
+  "title": "Punishment",
+  "match": "BNS:189",
+  "best": "BNS:189",
+  "containment": 0.964,
+  "n_grams": 28
+ },
+ "S108": {
+  "title": "Kidnapping, abducting or inducing woman to compel her marriage, etc",
+  "match": "BNS:87",
+  "best": "BNS:87",
+  "containment": 0.903,
+  "n_grams": 124
+ },
+ "S109": {
+  "title": "Conditions of service, etc., to remain unchanged under certain circumstances during pendency of proceedings",
+  "match": null,
+  "best": "CPA:38",
+  "containment": 0.026,
+  "n_grams": 568
+ },
+ "S110": {
+  "title": "Punishment for theft",
+  "match": "BNS:303",
+  "best": "BNS:303",
+  "containment": 1.0,
+  "n_grams": 23
+ },
+ "S111": {
+  "title": "Control over subordinate courts",
+  "match": "CONST:229",
+  "best": "CONST:229",
+  "containment": 1.0,
+  "n_grams": 99
+ },
+ "S112": {
+  "title": "Causing death by negligence",
+  "match": "BNS:106",
+  "best": "BNS:106",
+  "containment": 0.682,
+  "n_grams": 44
+ },
+ "S113": {
+  "title": "Conduct of business of the Government of a State",
+  "match": "CONST:166",
+  "best": "CONST:166",
+  "containment": 0.854,
+  "n_grams": 157
+ },
+ "S114": {
+  "title": "Admission or establishment of new States",
+  "match": "CONST:2",
+  "best": "CONST:2",
+  "containment": 1.0,
+  "n_grams": 18
+ },
+ "S115": {
+  "title": "Recording of confessions and statements",
+  "match": "BNSS:183",
+  "best": "BNSS:183",
+  "containment": 0.728,
+  "n_grams": 714
+ },
+ "S116": {
+  "title": "Examination of witnesses by police",
+  "match": "BNSS:180",
+  "best": "BNSS:180",
+  "containment": 0.863,
+  "n_grams": 153
+ },
+ "S117": {
+  "title": "Punishment for dacoity",
+  "match": "BNS:310",
+  "best": "BNS:310",
+  "containment": 0.659,
+  "n_grams": 41
+ },
+ "S118": {
+  "title": "Mischief causing damage to the amount of fifty rupees",
+  "match": "BNS:324",
+  "best": "BNS:324",
+  "containment": 0.892,
+  "n_grams": 37
+ },
+ "S119": {
+  "title": "Intentional insult with intent to provoke breach of the peace",
+  "match": "BNS:352",
+  "best": "BNS:352",
+  "containment": 0.81,
+  "n_grams": 63
+ },
+ "S120": {
+  "title": "Saving of laws providing for acquisition of estates, etc.",
+  "match": "CONST:31",
+  "best": "CONST:31",
+  "containment": 0.916,
+  "n_grams": 548
+ },
+ "S121": {
+  "title": "Persons not to be deprived of property save by authority of law",
+  "match": null,
+  "best": "CONST:244",
+  "containment": 0.182,
+  "n_grams": 22
+ },
+ "S122": {
+  "title": "Taxes not to be imposed save by authority of law",
+  "match": "CONST:244",
+  "best": "CONST:244",
+  "containment": 1.0,
+  "n_grams": 9
+ },
+ "S123": {
+  "title": "Arbitration agreement or award to be contested by application",
+  "match": null,
+  "best": "MVA:23",
+  "containment": 0.036,
+  "n_grams": 83
+ },
+ "S124": {
+  "title": "Penalty for demanding dowry",
+  "match": null,
+  "best": "BNS:314",
+  "containment": 0.191,
+  "n_grams": 94
+ },
+ "S125": {
+  "title": "Punishment For forgery",
+  "match": "BNS:336",
+  "best": "BNS:336",
+  "containment": 1.0,
+  "n_grams": 23
+ },
+ "S126": {
+  "title": "Res judicata",
+  "match": null,
+  "best": "BNS:253",
+  "containment": 0.025,
+  "n_grams": 358
+ },
+ "S127": {
+  "title": "Certain laws not to be affected by this Act",
+  "match": "BNS:1",
+  "best": "BNS:1",
+  "containment": 0.705,
+  "n_grams": 44
+ },
+ "S128": {
+  "title": "Protection of tenant against eviction",
+  "match": null,
+  "best": "CONST:44",
+  "containment": 0.018,
+  "n_grams": 1171
+ },
+ "S129": {
+  "title": "Robbery, or dacoity, with attempt to cause death or grievous hurt",
+  "match": "BNS:311",
+  "best": "BNS:311",
+  "containment": 0.909,
+  "n_grams": 44
+ },
+ "S130": {
+  "title": "Extent of laws made by Parliament and by the Legislatures of States",
+  "match": "CONST:244",
+  "best": "CONST:244",
+  "containment": 1.0,
+  "n_grams": 50
+ },
+ "S131": {
+  "title": "Abettor present when offence is committed",
+  "match": "BNS:54",
+  "best": "BNS:54",
+  "containment": 0.907,
+  "n_grams": 43
+ },
+ "S132": {
+  "title": "Power to issue, to include power to add to, amend, vary or rescind notifications, orders, rules or bye-laws",
+  "match": null,
+  "best": "IEA:79",
+  "containment": 0.025,
+  "n_grams": 79
+ },
+ "S133": {
+  "title": "Definition of \"Government Company\"",
+  "match": null,
+  "best": "MVA:146",
+  "containment": 0.078,
+  "n_grams": 90
+ },
+ "S134": {
+  "title": "Penalties",
+  "match": null,
+  "best": "CPA:90",
+  "containment": 0.053,
+  "n_grams": 814
+ },
+ "S135": {
+  "title": "Continuance in force of existing laws and their adaptation",
+  "match": null,
+  "best": "CONST:12",
+  "containment": 0.096,
+  "n_grams": 481
+ },
+ "S136": {
+  "title": "Punishment for robbery",
+  "match": "BNS:309",
+  "best": "BNS:309",
+  "containment": 1.0,
+  "n_grams": 43
+ },
+ "S137": {
+  "title": "Documents of which registration is compulsory",
+  "match": null,
+  "best": "CONST:229",
+  "containment": 0.016,
+  "n_grams": 1413
+ },
+ "S138": {
+  "title": "Property of a female Hindu to be her absolute Property",
+  "match": null,
+  "best": "MVA:217",
+  "containment": 0.041,
+  "n_grams": 169
+ },
+ "S139": {
+  "title": "Special powers in cases of urgency",
+  "match": null,
+  "best": "CONST:89",
+  "containment": 0.02,
+  "n_grams": 609
+ },
+ "S140": {
+  "title": "Notice",
+  "match": null,
+  "best": "MVA:149",
+  "containment": 0.02,
+  "n_grams": 647
+ },
+ "S141": {
+  "title": "Punishment for kidnapping",
+  "match": null,
+  "best": "BNS:137",
+  "containment": 0.378,
+  "n_grams": 82
+ },
+ "S142": {
+  "title": "Courts to try all civil suits unless specially barred",
+  "match": null,
+  "best": "MVA:74",
+  "containment": 0.083,
+  "n_grams": 72
+ },
+ "S143": {
+  "title": "Divorce",
+  "match": null,
+  "best": "CONST:229",
+  "containment": 0.015,
+  "n_grams": 722
+ },
+ "S144": {
+  "title": "Prosecution of Judges and public servants",
+  "match": null,
+  "best": "BNSS:218",
+  "containment": 0.485,
+  "n_grams": 681
+ },
+ "S145": {
+  "title": "Power to grant exemption from duty",
+  "match": null,
+  "best": "MVA:8",
+  "containment": 0.045,
+  "n_grams": 638
+ },
+ "S146": {
+  "title": "Report of police-officer",
+  "match": null,
+  "best": "BNSS:193",
+  "containment": 0.434,
+  "n_grams": 488
+ },
+ "S147": {
+  "title": "Rules of court, etc.",
+  "match": "CONST:145",
+  "best": "CONST:145",
+  "containment": 0.886,
+  "n_grams": 509
+ },
+ "S148": {
+  "title": "Restrictions on trade, commerce and intercourse among States Regulation and Prohibition must be distinguished from each other",
+  "match": null,
+  "best": "CONST:244",
+  "containment": 0.117,
+  "n_grams": 120
+ },
+ "S149": {
+  "title": "Special powers of High Court or Court of Session regarding bail",
+  "match": null,
+  "best": "BNSS:483",
+  "containment": 0.352,
+  "n_grams": 463
+ },
+ "S150": {
+  "title": "Power to make orders detaining certain persons",
+  "match": null,
+  "best": "BNSS:218",
+  "containment": 0.037,
+  "n_grams": 383
+ },
+ "S151": {
+  "title": "Courts to try all civil suits unless barred-",
+  "match": null,
+  "best": "MVA:161",
+  "containment": 0.035,
+  "n_grams": 341
+ },
+ "S152": {
+  "title": "Theft in dwelling house, etc",
+  "match": null,
+  "best": "BNS:305",
+  "containment": 0.199,
+  "n_grams": 176
+ },
+ "S153": {
+  "title": "How much of information received from accused may be proved",
+  "match": "IEA:27",
+  "best": "IEA:27",
+  "containment": 0.9,
+  "n_grams": 50
+ },
+ "S154": {
+  "title": "Power to summon persons to give evidence and produce documents",
+  "match": null,
+  "best": "ITA:58",
+  "containment": 0.09,
+  "n_grams": 189
+ },
+ "S155": {
+  "title": "Punishment for criminal trespass",
+  "match": "BNS:329",
+  "best": "BNS:329",
+  "containment": 0.667,
+  "n_grams": 30
+ },
+ "S156": {
+  "title": "Statements to police not to be signed: Use of statements in evidence",
+  "match": "BNSS:181",
+  "best": "BNSS:181",
+  "containment": 0.93,
+  "n_grams": 273
+ },
+ "S157": {
+  "title": "\"Public Servant\"",
+  "match": "BNS:2",
+  "best": "BNS:2",
+  "containment": 0.541,
+  "n_grams": 723
+ },
+ "S158": {
+  "title": "Power to stay legal proceedings where there is an arbitration agreement",
+  "match": null,
+  "best": "BNSS:142",
+  "containment": 0.023,
+  "n_grams": 132
+ },
+ "S159": {
+  "title": "Application for setting aside arbitral award",
+  "match": null,
+  "best": "BNSS:290",
+  "containment": 0.024,
+  "n_grams": 704
+ },
+ "S160": {
+  "title": "Power of Governor to grant pardons, etc., and to suspend, remit or commute sentences in certain cases",
+  "match": "CONST:159",
+  "best": "CONST:159",
+  "containment": 1.0,
+  "n_grams": 46
+ },
+ "S161": {
+  "title": "Power to examine the accused",
+  "match": "BNSS:351",
+  "best": "BNSS:351",
+  "containment": 0.632,
+  "n_grams": 185
+ },
+ "S163": {
+  "title": "Power to make orders detaining certain persons",
+  "match": null,
+  "best": "BNSS:18",
+  "containment": 0.036,
+  "n_grams": 499
+ },
+ "S164": {
+  "title": "Evasion of duty or prohibitions",
+  "match": null,
+  "best": "BNS:303",
+  "containment": 0.04,
+  "n_grams": 528
+ },
+ "S165": {
+  "title": "Dishonestly receiving stolen property",
+  "match": null,
+  "best": "BNS:317",
+  "containment": 0.266,
+  "n_grams": 154
+ },
+ "S166": {
+  "title": "Power of Court to appoint arbitrator of umpire",
+  "match": null,
+  "best": "MVA:168",
+  "containment": 0.023,
+  "n_grams": 215
+ },
+ "S167": {
+  "title": "Statements to police not to be signed; use of such - statements in evidence1",
+  "match": "BNSS:181",
+  "best": "BNSS:181",
+  "containment": 0.857,
+  "n_grams": 224
+ },
+ "S168": {
+  "title": "Falsification of accounts",
+  "match": "BNS:344",
+  "best": "BNS:344",
+  "containment": 0.885,
+  "n_grams": 192
+ },
+ "S169": {
+  "title": "Recovery of money due from an employer",
+  "match": null,
+  "best": "BNSS:187",
+  "containment": 0.037,
+  "n_grams": 614
+ },
+ "S170": {
+  "title": "Order for maintenance of wives, children and parents",
+  "match": null,
+  "best": "BNSS:144",
+  "containment": 0.4,
+  "n_grams": 1477
+ },
+ "S171": {
+  "title": "Questions to be determined by the Court executing decree",
+  "match": null,
+  "best": "BNSS:342",
+  "containment": 0.063,
+  "n_grams": 207
+ },
+ "S172": {
+  "title": "Power to record statements and confessions",
+  "match": "BNSS:183",
+  "best": "BNSS:183",
+  "containment": 0.515,
+  "n_grams": 342
+ },
+ "S173": {
+  "title": "Power to order Court",
+  "match": "BNSS:381",
+  "best": "BNSS:381",
+  "containment": 1.0,
+  "n_grams": 31
+ },
+ "S174": {
+  "title": "Procedure when defendant refuses to accept service, or cannot be found",
+  "match": null,
+  "best": "BNSS:470",
+  "containment": 0.029,
+  "n_grams": 102
+ },
+ "S175": {
+  "title": "Duty of the State to raise the level of nutrition and the standard of living and to improve public health",
+  "match": "CONST:44",
+  "best": "CONST:44",
+  "containment": 1.0,
+  "n_grams": 56
+ },
+ "S176": {
+  "title": "Protection of interests of minorities",
+  "match": "CONST:29",
+  "best": "CONST:29",
+  "containment": 1.0,
+  "n_grams": 63
+ },
+ "S177": {
+  "title": "Public charities",
+  "match": null,
+  "best": "CONST:244",
+  "containment": 0.02,
+  "n_grams": 655
+ },
+ "S178": {
+  "title": "Supreme Court to be a court of record",
+  "match": "CONST:129",
+  "best": "CONST:129",
+  "containment": 1.0,
+  "n_grams": 25
+ },
+ "S179": {
+  "title": "Prosecution of Judges and public servants",
+  "match": null,
+  "best": "BNSS:218",
+  "containment": 0.432,
+  "n_grams": 257
+ },
+ "S180": {
+  "title": "Promotion of educational and economic interests of Scheduled Castes, Scheduled Tribes and other weaker sections",
+  "match": "CONST:44",
+  "best": "CONST:44",
+  "containment": 1.0,
+  "n_grams": 39
+ },
+ "S181": {
+  "title": "Assault or criminal force to woman with intent to outrage her modesty",
+  "match": null,
+  "best": "BNS:74",
+  "containment": 0.302,
+  "n_grams": 182
+ },
+ "S182": {
+  "title": "Appointment of district judges",
+  "match": "CONST:229",
+  "best": "CONST:229",
+  "containment": 0.964,
+  "n_grams": 83
+ },
+ "S183": {
+  "title": "Contracts",
+  "match": null,
+  "best": "CONST:131",
+  "containment": 0.17,
+  "n_grams": 165
+ },
+ "S184": {
+  "title": "Prohibitions of manufacture, sale, etc., of certain articles of food",
+  "match": null,
+  "best": "CONST:89",
+  "containment": 0.059,
+  "n_grams": 169
+ },
+ "S185": {
+  "title": "Past performance",
+  "match": null,
+  "best": "BNSS:401",
+  "containment": 0.035,
+  "n_grams": 228
+ },
+ "S186": {
+  "title": "Rates of tax on sales in the course of inter-State trade or commerce",
+  "match": null,
+  "best": "MVA:88",
+  "containment": 0.031,
+  "n_grams": 1123
+ },
+ "S187": {
+  "title": "Disqualifications for membership",
+  "match": "CONST:176",
+  "best": "CONST:176",
+  "containment": 0.883,
+  "n_grams": 205
+ },
+ "S188": {
+  "title": "Rights of citizenship of certain persons who have migrated to India from Pakistan",
+  "match": "CONST:5",
+  "best": "CONST:5",
+  "containment": 1.0,
+  "n_grams": 175
+ },
+ "S189": {
+  "title": "Extension of Code to extra-territorial offences",
+  "match": null,
+  "best": "BNS:1",
+  "containment": 0.318,
+  "n_grams": 239
+ },
+ "S190": {
+  "title": "Division of Code",
+  "match": null,
+  "best": "BNSS:9",
+  "containment": 0.028,
+  "n_grams": 72
+ },
+ "S191": {
+  "title": "Superintendence, direction and control of elections to be vested in an Election Commission",
+  "match": null,
+  "best": "CONST:243K",
+  "containment": 0.234,
+  "n_grams": 393
+ },
+ "S192": {
+  "title": "Levy of additional duty equal to excise duty sales tax, local taxes and other charges",
+  "match": null,
+  "best": "CPA:2",
+  "containment": 0.039,
+  "n_grams": 958
+ },
+ "S193": {
+  "title": "Penalty for giving or taking dowry",
+  "match": null,
+  "best": "MVA:192A",
+  "containment": 0.07,
+  "n_grams": 273
+ },
+ "S194": {
+  "title": "Definition of dowry",
+  "match": null,
+  "best": "CPA:90",
+  "containment": 0.045,
+  "n_grams": 156
+ },
+ "S195": {
+  "title": "Power of Parliament to impose restrictions on trade, commerce and intercourse",
+  "match": null,
+  "best": "CONST:244",
+  "containment": 0.147,
+  "n_grams": 34
+ },
+ "S196": {
+  "title": "Appeal in case of acquittal",
+  "match": "BNSS:419",
+  "best": "BNSS:419",
+  "containment": 0.782,
+  "n_grams": 349
+ },
+ "S197": {
+  "title": "Dacoity with murder",
+  "match": "BNS:310",
+  "best": "BNS:310",
+  "containment": 0.778,
+  "n_grams": 63
+ },
+ "S198": {
+  "title": "Bar of limitation",
+  "match": null,
+  "best": "CONST:176",
+  "containment": 0.053,
+  "n_grams": 190
+ },
+ "S199": {
+  "title": "Punishment for making or possessing explosives under suspicious circumstances",
+  "match": null,
+  "best": "BNS:310",
+  "containment": 0.058,
+  "n_grams": 380
+ },
+ "S200": {
+  "title": "Savings",
+  "match": null,
+  "best": "BNS:1",
+  "containment": 0.044,
+  "n_grams": 160
+ }
+}

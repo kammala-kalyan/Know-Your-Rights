@@ -1,0 +1,53 @@
+{
+ "statements": {
+  "n": 205,
+  "answers": 70,
+  "judge_supported": 0.834,
+  "judge_partial": 0.141,
+  "judge_not": 0.024,
+  "nli_entailed": 0.434,
+  "nli_contradicted_only": 0.088,
+  "both": 0.415,
+  "agree": 0.561,
+  "cite_in_context": 0.956,
+  "act_mismatch": 10,
+  "answers_all_supported_judge": 0.686,
+  "answers_all_entailed_nli": 0.157
+ },
+ "relevant_law_labels": {
+  "n": 135,
+  "answers": 73,
+  "judge_supported": 0.615,
+  "judge_partial": 0.333,
+  "judge_not": 0.052,
+  "nli_entailed": 0.23,
+  "nli_contradicted_only": 0.222,
+  "both": 0.193,
+  "agree": 0.541,
+  "cite_in_context": 0.933,
+  "act_mismatch": 19
+ },
+ "all": {
+  "n": 340,
+  "answers": 83,
+  "judge_supported": 0.747,
+  "judge_partial": 0.218,
+  "judge_not": 0.035,
+  "nli_entailed": 0.353,
+  "nli_contradicted_only": 0.141,
+  "both": 0.326,
+  "agree": 0.553,
+  "cite_in_context": 0.947,
+  "act_mismatch": 29
+ },
+ "answers_naming_repealed_or_old_act": 0.294,
+ "citations_nonexistent_act_code": {
+  "n": 3,
+  "of": 202,
+  "examples": [
+   "IPC s.304B",
+   "BNNS s.146",
+   "BNNS s.194"
+  ]
+ }
+}

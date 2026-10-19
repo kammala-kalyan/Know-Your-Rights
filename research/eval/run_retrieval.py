@@ -32,15 +32,18 @@ LANGS = ["en", "hi", "te", "ta", "kn", "bn", "mr"]
 
 def load_questions(lang: str) -> list[dict]:
     rows = []
-    if lang == "en":
-        for line in (DATA / "questions_en.jsonl").read_text(encoding="utf-8").splitlines():
+    if lang in ("en", "ext"):  # "ext": the extended English test set (revision 2)
+        name = "questions_en.jsonl" if lang == "en" else "questions_ext.jsonl"
+        for line in (DATA / name).read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             r["question"] = r["question_en"]
             rows.append(r)
-    else:
-        for line in (DATA / "questions_multilingual.jsonl").read_text(encoding="utf-8").splitlines():
+    else:  # "hi-nat" etc.: the native-speaker-validated translations (native_review.py)
+        native = lang.endswith("-nat")
+        name = "questions_multilingual_native.jsonl" if native else "questions_multilingual.jsonl"
+        for line in (DATA / name).read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
-            r["question"] = r["translations"][lang]
+            r["question"] = r["translations_native" if native else "translations"][lang.removesuffix("-nat")]
             rows.append(r)
     return rows
 

@@ -1,0 +1,140 @@
+{
+ "by_condition": {
+  "clean": {
+   "n": 12,
+   "number_recall": 0.9179,
+   "spurious_numbers_per_page": 0.0,
+   "pages_with_spurious_number": 0,
+   "term_recall": 0.994,
+   "term_substitutions_per_page": 0.4167,
+   "section_recall": 0.9833,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0
+  },
+  "photo": {
+   "n": 12,
+   "number_recall": 0.7787,
+   "spurious_numbers_per_page": 3.0833,
+   "pages_with_spurious_number": 9,
+   "term_recall": 0.9468,
+   "term_substitutions_per_page": 2.5,
+   "section_recall": 0.8583,
+   "section_precision": 0.9333,
+   "pages_with_wrong_section_label": 3
+  },
+  "scan": {
+   "n": 12,
+   "number_recall": 0.9156,
+   "spurious_numbers_per_page": 0.0,
+   "pages_with_spurious_number": 0,
+   "term_recall": 0.994,
+   "term_substitutions_per_page": 0.4167,
+   "section_recall": 0.9833,
+   "section_precision": 1.0,
+   "pages_with_wrong_section_label": 0
+  }
+ },
+ "pages": [
+  {
+   "id": "A_BNSS_p126_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "4",
+    "5",
+    "5"
+   ],
+   "spurious_sections": []
+  },
+  {
+   "id": "A_CPA_p19_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "38",
+    "38",
+    "4",
+    "41",
+    "5",
+    "5",
+    "5",
+    "6"
+   ],
+   "spurious_sections": []
+  },
+  {
+   "id": "A_CPA_p31_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "18",
+    "2",
+    "2",
+    "2",
+    "78"
+   ],
+   "spurious_sections": [
+    "78"
+   ]
+  },
+  {
+   "id": "A_ITA_p17_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "1"
+   ],
+   "spurious_sections": []
+  },
+  {
+   "id": "A_ITA_p28_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "708"
+   ],
+   "spurious_sections": [
+    "708"
+   ]
+  },
+  {
+   "id": "A_MVA_p50_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "58",
+    "74"
+   ],
+   "spurious_sections": []
+  },
+  {
+   "id": "A_MVA_p84_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "140",
+    "2",
+    "2"
+   ],
+   "spurious_sections": []
+  },
+  {
+   "id": "A_POCSO_p8_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "10",
+    "11",
+    "7",
+    "9"
+   ],
+   "spurious_sections": []
+  },
+  {
+   "id": "A_POCSO_p13_photo",
+   "mode": "photo",
+   "spurious_examples": [
+    "12",
+    "3",
+    "3",
+    "31",
+    "5"
+   ],
+   "spurious_sections": [
+    "3"
+   ]
+  }
+ ]
+}

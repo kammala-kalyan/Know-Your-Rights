@@ -1,0 +1,60 @@
+{
+ "n_queries": 40,
+ "n_statutes": 197,
+ "published_best": {
+  "MAP": 0.1566,
+  "P@10": 0.0975,
+  "recip_rank": 0.281,
+  "run": "thuir_legal_2"
+ },
+ "runs": {
+  "BM25": {
+   "MAP": 0.0726,
+   "P@10": 0.05,
+   "recip_rank": 0.1681,
+   "R@10": 0.1221
+  },
+  "MiniLM dense": {
+   "MAP": 0.0673,
+   "P@10": 0.04,
+   "recip_rank": 0.1309,
+   "R@10": 0.0996
+  },
+  "m-E5 dense": {
+   "MAP": 0.0723,
+   "P@10": 0.045,
+   "recip_rank": 0.1652,
+   "R@10": 0.1108
+  },
+  "MiniLM + BM25 (RRF)": {
+   "MAP": 0.0745,
+   "P@10": 0.04,
+   "recip_rank": 0.1477,
+   "R@10": 0.0983
+  },
+  "m-E5 + BM25 (RRF)": {
+   "MAP": 0.0742,
+   "P@10": 0.0525,
+   "recip_rank": 0.1614,
+   "R@10": 0.1296
+  },
+  "B2: MiniLM+BM25, MS-MARCO rerank": {
+   "MAP": 0.0715,
+   "P@10": 0.035,
+   "recip_rank": 0.1341,
+   "R@10": 0.0883
+  },
+  "L5: m-E5+BM25, MS-MARCO rerank": {
+   "MAP": 0.0861,
+   "P@10": 0.05,
+   "recip_rank": 0.1844,
+   "R@10": 0.1258
+  },
+  "D3: m-E5+BM25, mMARCO rerank": {
+   "MAP": 0.0597,
+   "P@10": 0.0375,
+   "recip_rank": 0.1247,
+   "R@10": 0.0871
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "A0_original": {
+  "embed": {
+   "median": 0.014,
+   "p95": 0.019
+  },
+  "search": {
+   "median": 0.001,
+   "p95": 0.001
+  },
+  "rerank": {
+   "median": 1.227,
+   "p95": 1.296
+  }
+ },
+ "B2_statute_hybrid": {
+  "embed": {
+   "median": 0.013,
+   "p95": 0.019
+  },
+  "search": {
+   "median": 0.014,
+   "p95": 0.018
+  },
+  "rerank": {
+   "median": 1.247,
+   "p95": 1.308
+  }
+ },
+ "D3_full": {
+  "embed": {
+   "median": 0.032,
+   "p95": 0.059
+  },
+  "search": {
+   "median": 0.017,
+   "p95": 0.029
+  },
+  "rerank": {
+   "median": 2.93,
+   "p95": 5.039
+  }
+ },
+ "generate_no_retrieval": {
+  "median": 51.6,
+  "p95": 56.62,
+  "end_to_end_median": 51.6
+ },
+ "generate_rag": {
+  "median": 74.48,
+  "p95": 92.69,
+  "end_to_end_median": 77.4
+ }
+}

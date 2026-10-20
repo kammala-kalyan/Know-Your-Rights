@@ -107,8 +107,10 @@ We review work on the components that the system needs; older work is cited only
 \caption{Comparison with recent related work}
 \label{tab:gap}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.9}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 Work & \makecell{Indian\\statutes} & \makecell{2023\\codes} & \makecell{Multi-\\lingual} & \makecell{Cited\\answers} & \makecell{Abst-\\ention} & OCR & Local \\
@@ -127,7 +129,8 @@ Legal RAG tools~\cite{magesh2025halluc} & \xmark & \xmark & \xmark & \cmark & \x
 \textbf{This work} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
 \multicolumn{8}{@{}l}{\scriptsize \cmark{} = addressed and evaluated; -- = not addressed or not reported.}
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 % ===========================================================================
@@ -235,7 +238,8 @@ Table~\ref{tab:corpus} summarises the corpus used in the final revision. The leg
 \label{tab:corpus}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{3pt}
+\resizebox{0.98\columnwidth}{!}{%
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Act (code) & Sections & Highest no. & Chunks \\
@@ -255,7 +259,8 @@ PCR report + 9 FAQ files (windows) & -- & -- & 46 \\
 Total & & & 2126 \\
 \bottomrule
 \multicolumn{4}{@{}l}{\scriptsize Sections include lettered ones (e.g. 66C). The repealed Indian Evidence Act is no longer used in the corpus; the BSA, 2023 is indexed instead.}
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 % ===========================================================================

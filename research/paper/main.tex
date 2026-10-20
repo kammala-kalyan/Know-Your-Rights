@@ -1,5 +1,6 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
+
 % Under XeTeX (the bundled Tectonic compiler) load Times-compatible fonts, as
 % IEEEtran does under pdfLaTeX. pdfLaTeX/Overleaf builds skip this block.
 \usepackage{iftex}
@@ -12,6 +13,7 @@
 \setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular,
   BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \fi
+
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -58,13 +60,13 @@ bhumikamoger16@gmail.com}
 \textit{Department of CSE (Data Science)} \\
 \textit{Dayananda Sagar University}\\
 Bangalore, India \\
-dr.pavankumaru-ds@dsu.edu.in}
+drpavankumaru-ds@dsu.edu.in}
 }
 
 \maketitle
 
 \begin{abstract}
-\textbf{Citizens in India must navigate long English statutes, while most think in another language, and general-purpose language models often cite repealed or non-existent provisions. We present a locally run, OCR-integrated multilingual retrieval-augmented generation system for Indian legal awareness that answers in seven languages with section citations and abstains when no statute applies. The system is designed for practical statutory use: it parses legal text into section-level chunks, combines dense and lexical retrieval, reranks candidates, and validates that cited law references match the retrieved context. In this revision we refresh the statutory corpus to the post-2023 legal regime, replacing the repealed Indian Evidence Act with the Bharatiya Sakshya Adhiniyam (BSA), refreshing the Motor Vehicles Act text, correcting gold labels, and tightening the evaluation protocol to better reflect real legal use.}
+Citizens in India often need legal guidance in a language they understand, but the governing law is spread across long English-language statutes and evolving regulatory changes. General-purpose language models are especially risky in this setting because they may cite repealed provisions, non-existent sections, or statutes that are not relevant to the user’s situation. We present a locally run, OCR-integrated, multilingual retrieval-augmented generation (RAG) system for Indian legal awareness that answers in seven languages with section-level citations and abstains when the corpus does not contain a valid answer. The system is designed to be practical and legally conservative: it parses statute text into section-aware chunks, combines dense and lexical retrieval, reranks candidates, and checks whether the cited section is actually supported by the retrieved context before returning a response. In this revision, we refresh the statutory corpus to the post-2023 legal regime by replacing the repealed Indian Evidence Act with the Bharatiya Sakshya Adhiniyam (BSA), 2023, re-checking the Motor Vehicles Act text, correcting gold labels, rebuilding the index, and tightening the evaluation protocol.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -74,30 +76,30 @@ retrieval-augmented generation, legal information retrieval, Indian law, multili
 % ===========================================================================
 \section{Introduction}
 
-India's statutory regime changed substantially in 2024 when the criminal code was overhauled with the Bharatiya Nyaya Sanhita (BNS), Bharatiya Nagarik Suraksha Sanhita (BNSS), and Bharatiya Sakshya Adhiniyam (BSA)~\cite{bns2023,bnss2023,bsa2023}; provisions such as theft, investigation procedure, and evidentiary rules moved into new numbering and terminology. In the same period, citizens increasingly seek legal information in their own language rather than in English, while the risk of hallucinated or outdated citations remains high. \textit{This revision explicitly updates the corpus to the post-2023 legal regime and clarifies the evaluation protocol accordingly.}
+India’s legal framework has changed substantially in 2024 with the enactment of the Bharatiya Nyaya Sanhita (BNS), the Bharatiya Nagarik Suraksha Sanhita (BNSS), and the Bharatiya Sakshya Adhiniyam (BSA)~\cite{bns2023,bnss2023,bsa2023}. These replacements changed the numbering, structure, and terminology of criminal law, procedure, and evidence, which has direct consequences for citizens seeking legal information. At the same time, most users do not read legal text in English; they ask questions in Hindi, Telugu, Tamil, Kannada, Bengali, or Marathi, often using everyday language rather than statutory terminology.
 
-Retrieval-augmented generation (RAG)~\cite{lewis2020rag} grounds answers in retrieved text, but for Indian law it is unclear (i) whether section units beat fixed windows; (ii) how well multilingual retrieval works when the user asks in Hindi, Telugu, Tamil, Kannada, Bengali, or Marathi; (iii) how aggressive abstention should be when the answer falls outside the corpus; and (iv) whether the returned legal provisions genuinely support the answer. We address these issues with a locally run, citation-aware system that answers in seven languages with section citations and abstains when a query is outside the corpus.
+Retrieval-augmented generation (RAG)~\cite{lewis2020rag} grounds answers in retrieved text, but for Indian law it is unclear (i) whether section-aware indexing outperforms fixed-window chunking, (ii) how well multilingual retrieval works on a predominantly English corpus, (iii) how best to abstain when the legal answer is absent from the corpus, and (iv) whether the cited legal provisions actually support the answer. These are not minor implementation details: in legal settings, an unsupported citation can mislead a user about the law in force.
 
-We build an OCR-integrated multilingual RAG system that answers in seven languages with section citations, or abstains when no statute applies. We require (R1) citing only retrieved sections, (R2) handling multilingual queries without degrading the English legal corpus, and (R3) validating that the cited provisions support the corresponding claims. The system was designed to remain faithful to the corpus while being usable in low-resource, privacy-sensitive settings.
+We address these concerns with a locally run, OCR-integrated multilingual RAG system for statutory legal awareness. The system answers in seven languages with section citations, or abstains when no applicable statute is present. We require (R1) citation only from retrieved sections, (R2) multilingual retrieval without degrading the English legal corpus, and (R3) citation validation before answer generation. The system is deliberately conservative: a brief abstention is preferable to a confident but incorrect legal answer.
 
 % ===========================================================================
 \section{Literature Review}
 
-We review work on the components the system needs; older work is cited only for foundational methods it implements.
+We review work on the components that the system needs; older work is cited only for foundational methods it implements.
 
-\textbf{Hallucination in legal LLMs.} Dahl \emph{et al.}~\cite{dahl2024fictions} find that general-purpose models hallucinate in at least 58\% of answers to verifiable questions about United States case law, and Magesh \emph{et al.}~\cite{magesh2025halluc} show that leading legal research tools can produce incorrect or unsupported citations even when they appear confident. These results motivate citation grounding and abstention in the legal domain.
+\textbf{Hallucination in legal LLMs.} Dahl \emph{et al.}~\cite{dahl2024fictions} show that general-purpose models hallucinate in at least 58\% of answers to verifiable questions about United States case law, and Magesh \emph{et al.}~\cite{magesh2025halluc} show that leading legal research tools can generate incorrect or unsupported legal citations even when they appear authoritative. These findings motivate citation grounding and abstention in legal systems.
 
-\textbf{Retrieval-augmented generation and citation grounding.} RAG~\cite{lewis2020rag} conditions generation on retrieved passages; Fan \emph{et al.}~\cite{fan2024ragsurvey} review the retrieval pipeline and its downstream effects on answer quality. ALCE~\cite{gao2023alce}, Self-RAG~\cite{asai2024selfrag}, and CBR-RAG~\cite{wiratunga2024cbrrag} add explicit citation or retrieval-aware control, but they are not tailored to Indian statutes or multilingual legal retrieval.
+\textbf{Retrieval-augmented generation and citation grounding.} RAG~\cite{lewis2020rag} conditions generation on retrieved passages; Fan \emph{et al.}~\cite{fan2024ragsurvey} review retrieval quality in modern RAG systems. ALCE~\cite{gao2023alce}, Self-RAG~\cite{asai2024selfrag}, and CBR-RAG~\cite{wiratunga2024cbrrag} add explicit citation or retrieval-aware control, but they do not specifically target Indian statutes, section-level grounding, or multilingual legal access.
 
-\textbf{Retrieval units and hybrid retrieval.} Chen \emph{et al.}~\cite{chen2024densex} show that the unit used to index a corpus is an overlooked design choice: indexing self-contained propositions or sections can improve retrieval substantially over arbitrary windows. Hybrid retrieval combining dense and lexical retrieval is also more robust than either method alone; BM25 remains competitive in legal search because it is particularly effective for section numbers and statutory terms.
+\textbf{Retrieval units and hybrid retrieval.} Chen \emph{et al.}~\cite{chen2024densex} show that the indexing unit is an overlooked design choice: self-contained legal sections outperform generic windows when the task requires precise section-level retrieval. Hybrid retrieval combining dense and lexical search is also robust because it preserves exact matches for statutory terms and section numbers, while dense retrieval captures semantic paraphrase.
 
-\textbf{Multilingual retrieval.} Multilingual E5~\cite{wang2024me5} and BGE-M3~\cite{chen2024m3} embed many languages in one vector space; Chirkova \emph{et al.}~\cite{chirkova2024mrag} study multilingual RAG in more general settings. Our contribution is not only the use of multilingual embeddings, but their evaluation in the Indian legal domain together with OCR noise, section-aware indexing, and answer validation.
+\textbf{Multilingual retrieval.} Multilingual E5~\cite{wang2024me5} and BGE-M3~\cite{chen2024m3} embed many languages in one vector space. Chirkova \emph{et al.}~\cite{chirkova2024mrag} study multilingual RAG more generally. Our contribution is not merely the use of multilingual embeddings, but their evaluation on Indian legal questions together with OCR noise, section-aware indexing, and legal citation validation.
 
-\textbf{Indian legal NLP.} Vats \emph{et al.}~\cite{vats2023llmlsp} find that LLMs can predict relevant statutes for Indian Supreme Court cases but still exhibit gender and religious bias. IL-TUR~\cite{joshi2024iltur} focuses on Indian legal text understanding and reasoning, while NyayGraph~\cite{shukla2025nyaygraph} and NyayaRAG~\cite{nigam2025nyayarag} study Indian legal prediction and retrieval tasks. None of these approaches targets multilingual statutory answer generation with abstention and citation validation under OCR noise.
+\textbf{Indian legal NLP.} Vats \emph{et al.}~\cite{vats2023llmlsp} show that LLMs can predict relevant statutes for Indian Supreme Court cases, but they also exhibit bias. IL-TUR~\cite{joshi2024iltur} focuses on Indian legal text understanding; NyayGraph~\cite{shukla2025nyaygraph} and NyayaRAG~\cite{nigam2025nyayarag} study Indian legal prediction and RAG-style retrieval. None of these systems directly addresses multilingual statutory question answering with abstention and citation verification.
 
-\textbf{Abstention and OCR robustness.} Wen \emph{et al.}~\cite{wen2025abstention} survey abstention in LLMs and argue that declining to answer is essential when a query falls outside a model's knowledge boundary. OCR degradation can severely impair pipelines that assume clean text; Zhang \emph{et al.}~\cite{zhang2025ohrbench} study the cascading impact of OCR errors on retrieval-augmented generation. Our system addresses both by combining OCR-aware evaluation with a retrieval confidence gate and a legal citation reference check.
+\textbf{Abstention and OCR robustness.} Wen \emph{et al.}~\cite{wen2025abstention} survey abstention in LLMs and argue that declining to answer is essential when a query falls outside the model's knowledge boundary. OCR degradation can severely impair pipelines that assume clean text; Zhang \emph{et al.}~\cite{zhang2025ohrbench} quantify the cascading impact of OCR errors on retrieval-augmented generation. Our system addresses both by combining OCR-aware evaluation with a retrieval-confidence gate and a legal citation check.
 
-\textbf{Multilingual legal RAG systems.} LegalRAG~\cite{kabir2025legalrag} answers English and Bangla questions over OCR-read police gazettes with BGE-M3 chunks, relevance filtering, and query rewriting. Mina~\cite{wasi2026mina} is a multilingual legal assistant for Bangladesh. These systems are useful examples of multilingual legal RAG, but they either focus on non-Indian corpora, a narrower language set, or do not explicitly incorporate statutory section-aware parsing, abstention under legal out-of-corpus queries, and legal-citation verification for section-level validity.
+\textbf{Multilingual legal RAG systems.} LegalRAG~\cite{kabir2025legalrag} answers English and Bangla questions over OCR-read police gazettes with BGE-M3 chunks, LLM relevance filtering, and query rewriting. Mina~\cite{wasi2026mina} is a multilingual legal assistant for Bangladesh. These systems illustrate the broader legal-RAG setting, but they either focus on different corpora, a narrower language set, or do not jointly address statute-aware parsing, abstention under legal out-of-corpus queries, and section-level citation verification.
 
 \textbf{Research gap.} Table~\ref{tab:gap} summarises the comparison. Prior work addresses legal hallucination, citation quality, multilingual retrieval, or Indian legal tasks separately. No prior system, to our knowledge, jointly addresses Indian statutory retrieval, section-aware legal parsing, multilingual questions, OCR robustness, abstention, and citation verification in a locally runnable pipeline.
 
@@ -131,7 +133,7 @@ Legal RAG tools~\cite{magesh2025halluc} & \xmark & \xmark & \xmark & \cmark & \x
 % ===========================================================================
 \section{Proposed Methodology}
 
-Fig.~\ref{fig:arch} gives the overall design; the four enhancements E1--E4 evaluated in this paper are described below. The implementation follows a standard legal RAG pipeline, but the legal-specific design choices are crucial: section-aware indexing, multilingual scoring, and explicit citation checks before answer generation.
+Fig.~\ref{fig:arch} gives the overall design of the system; the four enhancements E1--E4 are the main evaluation axes in this paper. The implementation follows a standard retrieval pipeline, but the legal-specific design choices are crucial: section-aware indexing, multilingual scoring, and explicit citation checks before answer generation.
 
 \begin{figure*}[t]
 \centering
@@ -175,13 +177,14 @@ Fig.~\ref{fig:arch} gives the overall design; the four enhancements E1--E4 evalu
 \label{fig:arch}
 \end{figure*}
 
-\subsection{E2: Section-Aware Statute Parsing}
-Statute PDFs mix a table of contents, amendment footnotes, page numbers, and in the BNS file a full IPC-to-BNS comparison table. These additional artifacts create competing numbering chains that can dominate naive text extraction. The parser isolates the actual statute body by scoring candidate section starts and selecting the longest valid numbering chain, while preserving editorial notes and amendments only when they are structurally part of the section sequence.
+\subsection{E2: Section-aware Statute Parsing}
+
+Statute PDFs mix tables of contents, amendment notes, page numbers, and comparison tables; these artifacts can contain a competing numbering sequence that dominates naive extraction. The parser isolates the actual statute body by scoring candidate section starts and selecting the longest valid numbering chain while preserving amendments and sub-sections when they are structurally part of the legal text.
 
 \begin{enumerate}
-\item \emph{Candidates.} Every line matching \texttt{<number>[letter]. text}, optionally prefixed by a footnote marker such as \texttt{1[}, becomes a candidate $c_i=(n_i,\sigma_i,\lambda_i)$ with number $n_i$, subnumber $\sigma_i$, and text length $\lambda_i$.
-\item \emph{Chains.} $c_j$ may follow $c_i$ if $n_i<n_j\le n_i+3$ (allowing omitted sections) or if $n_j=n_i$ and $\sigma_j>\sigma_i$ (inserted sections such as 66C). Dynamic programming finds the longest valid chain under these constraints.
-\item \emph{Body selection.} The chain whose sections carry the most words is treated as the statute body; other chains (contents pages, comparison tables) are used only to fill gaps inside the body's number range. Where headers or addenda are clearly non-legislative, they are discarded.
+\item \emph{Candidates.} Every line matching \texttt{<number>[letter]. text}, optionally prefixed by a footnote marker such as \texttt{1[}, becomes a candidate $c_i=(n_i,\sigma_i,\lambda_i)$ with section number $n_i$, sub-number $\sigma_i$, and text length $\lambda_i$.
+\item \emph{Chains.} $c_j$ may follow $c_i$ if $n_i < n_j \le n_i + 3$ (allowing omitted sections) or if $n_j = n_i$ and $\sigma_j > \sigma_i$ (allowing inserted sections such as 66C). Dynamic programming finds the longest valid chain under these constraints.
+\item \emph{Body selection.} The chain whose sections carry the most words is treated as the statute body; other chains (contents pages, comparison tables) are used only to fill gaps inside the body's number range. Non-legislative text is discarded.
 \item \emph{Chunks.} Each section becomes one chunk prefixed with its label, e.g. \texttt{[BNS s.304]}; sections longer than 500 words are split into overlapping windows that keep the label.
 \end{enumerate}
 
@@ -203,24 +206,27 @@ Statute PDFs mix a table of contents, amendment footnotes, page numbers, and in 
 \end{figure}
 
 \subsection{E3: Hybrid Retrieval}
-For a query $q$ we retrieve the top 50 chunks by cosine similarity of L2-normalised embeddings and the top 50 by BM25~\cite{robertson2009bm25}, and fuse them with reciprocal rank fusion (RRF)~\cite{cormack2009rrf}:
+
+For a query $q$, we retrieve the top 50 chunks by cosine similarity of L2-normalised embeddings and the top 50 by BM25~\cite{robertson2009bm25}, then fuse them with reciprocal rank fusion (RRF)~\cite{cormack2009rrf}:
 \begin{equation}
 \mathrm{RRF}(d)=\sum_{r\in\{\text{dense},\text{BM25}\}}\frac{1}{k+\mathrm{rank}_r(d)},\qquad k=60.
 \end{equation}
-The top 20 fused candidates are rescored by a cross-encoder and the top five form the context. This keeps the legal retrieval pipeline robust to exact section numbers and phrasing variations. For non-English queries the multilingual encoder directly matches the original query against the English statutes; detailed settings are reported in Table~\ref{tab:settings}.
+The top 20 fused candidates are rescored by a cross-encoder and the top five form the context. This combination is useful in legal search because dense retrieval handles paraphrase and lexical variation, while BM25 remains strong for exact section numbers and statutory terminology.
 
 \subsection{E1: Multilingual Retrieval and Answers}
-For $\ell\neq\text{en}$, a multilingual encoder (multilingual-E5-small) scores the original question directly against the English sections; a cross-encoder trained on the multilingual mMARCO data then rescales the top candidates. We additionally translate the final answer back into the query language using IndicTrans2~\cite{gala2023indictrans2} when the original question is not written in English. This reduces dependence on English-only prompting while retaining direct statutory grounding.
+
+For $\ell \neq \text{en}$, a multilingual encoder (multilingual E5-small) scores the original question directly against the English sections; a cross-encoder trained on multilingual mMARCO data then rescales the top candidates. If the original question is not in English, we may optionally translate the final answer back to the user’s language using IndicTrans2~\cite{gala2023indictrans2}. This reduces dependence on English-only prompting while retaining direct statutory grounding.
 
 \subsection{E4: Abstention and Citation-Reference Check}
-Before generation, the system abstains with a fixed message when the top reranker score $s_{\max}$ falls below a threshold $\tau$; $\tau$ is chosen on the development split to maximise balanced accuracy while keeping the answer rate acceptable. After generation, a reference check verifies that the cited section label is present in the retrieved context and that the section appears to support the claim under discussion. This step is intentionally conservative: if the retrieved context and the stated claim do not align, the answer is edited, abstained, or the citation is removed.
+
+Before generation, the system abstains with a fixed message when the top reranker score $s_{\max}$ falls below a threshold $\tau$; $\tau$ is chosen on the development split to maximise balanced accuracy while preserving a reasonable answer rate. After generation, a reference check verifies that the cited section label appears in the retrieved context and that the cited provision supports the corresponding claim. This makes the system intentionally conservative: unsupported legal statements are not allowed to remain in the final answer.
 
 % ===========================================================================
 \section{Implementation}
 
-The back end is Python with FastAPI; embeddings use sentence-transformers, BM25 uses \texttt{rank\_bm25}, and generation uses Mistral 7B~\cite{jiang2023mistral} (Q4\_K\_M) served by Ollama. The origin of every document is preserved in the metadata so that source- and language-specific issues can be traced. The parsing pipeline processes PDFs, DOCX, TXT, and image inputs, and uses OCR only when machine-readable text is unavailable or when the input is a scan or photograph.
+The back end is Python with FastAPI; embeddings use sentence-transformers, BM25 uses \texttt{rank\_bm25}, and generation uses Mistral 7B~\cite{jiang2023mistral} (Q4\_K\_M) served via Ollama. We preserve the origin of each document in the metadata so that source and language issues can be traced. The ingestion pipeline accepts PDFs, DOCX, TXT, and image inputs, and applies OCR only when machine-readable text is unavailable or when the input is a scan or photograph.
 
-Table~\ref{tab:corpus} summarises the corpus used in the final revision. We refreshed the legal corpus to the current post-2023 regime by replacing the repealed Indian Evidence Act with the Bharatiya Sakshya Adhiniyam, 2023 (BSA) and by re-checking the Motor Vehicles Act text against the version used for legal indexing. Gold labels were checked and corrected before indexing; the index was rebuilt before the final evaluation snapshot.
+Table~\ref{tab:corpus} summarises the corpus used in the final revision. The legal corpus was refreshed to the post-2023 regime by replacing the repealed Indian Evidence Act with the Bharatiya Sakshya Adhiniyam, 2023 (BSA) and by re-checking the Motor Vehicles Act text against the version indexed for retrieval. Gold labels were also checked and corrected before the final index rebuild.
 
 \begin{table}[t]
 \caption{Corpus after section-aware parsing}
@@ -255,11 +261,11 @@ Total & & & 2126 \\
 \centering
 \begin{minipage}[t]{0.505\textwidth}\centering
 \includegraphics[height=4.0cm,width=\linewidth,keepaspectratio]{figs/ui_answer_kn.png}\par\vspace{1pt}
-{\footnotesize (a) Rental-deposit question in Kannada: answer translated by IndicTrans2, citing [MTA s.24] and [KRA s.27].}
+{\footnotesize (a) Example Kannada answer: the system cites the relevant statutory sections and translates the answer to the user's language.}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.475\textwidth}\centering
 \includegraphics[height=4.0cm,width=\linewidth,keepaspectratio]{figs/ui_abstain_kn.png}\par\vspace{1pt}
-{\footnotesize (b) Patent question in Kannada, outside the corpus: the system declines with a Kannada notice.}
+{\footnotesize (b) Example Kannada abstention: the system declines to answer when no legal provision in the corpus applies.}
 \end{minipage}
 \caption{Screenshots of the deployed web interface. The interface shows both answer generation and the abstention state for out-of-corpus legal questions.}
 \label{fig:ui}
@@ -268,17 +274,17 @@ Total & & & 2126 \\
 \section{Experimental Setup}
 \label{sec:setup}
 
-\textbf{Test set.} We created 58 lay-language questions describing situations in eight legal areas (criminal offences 19, criminal procedure 9, women and child protection 9, traffic 6, cyber 5, consumer protection 4, public order 3, and property disputes 3). All questions were written to resemble real user queries rather than textbook examples.
+\textbf{Test set.} We created 58 lay-language questions describing situations in eight legal areas (criminal offences, criminal procedure, women and child protection, traffic, cyber, consumer protection, public order, and property disputes). The questions were written to resemble real user queries rather than textbook examples.
 
 \textbf{Extended test set and public benchmark.} To test whether the results generalise beyond the original questions, we wrote a further 46 answerable and 10 out-of-corpus questions after the initial evaluation set was frozen. We also report a public benchmark setting on AILA 2019 queries~\cite{bhattacharya2019aila} as a secondary external check.
 
-\textbf{Multilingual evaluation.} To address native-speaker validity concerns, we expanded the multilingual analysis to include original questions written by native speakers in Hindi, Telugu, Tamil, Kannada, Bengali, and Marathi, alongside machine-translated variants. Retrieval and answer quality were reported separately for original-language queries and translated queries to avoid conflating translation quality with legal retrieval quality.
+\textbf{Multilingual evaluation.} To address native-speaker validity concerns, we expanded the multilingual analysis to include questions written by native speakers in Hindi, Telugu, Tamil, Kannada, Bengali, and Marathi, alongside machine-translated variants. Retrieval and answer quality were reported separately for original-language queries and translated queries to avoid conflating translation quality with legal retrieval quality.
 
-\textbf{OCR set.} We evaluate both generated and real-world OCR inputs. In addition to rendered-document experiments, we test actual scanned statute pages and mobile-phone photographs to assess robustness under realistic capture conditions. This is a stronger evaluation than synthetic degradation alone because it includes paper texture, glare, perspective distortion, and print variation.
+\textbf{OCR set.} We evaluate both rendered and real-world OCR inputs. In addition to rendered-document experiments, we test actual scanned statute pages and mobile-phone photographs to assess robustness under realistic capture conditions. This evaluates the pipeline under paper texture, glare, perspective distortion, and print variation rather than only synthetic degradation.
 
-\textbf{Relevance.} Window chunks carry no section labels, so relevance is defined by text coverage and all chunkings are scored identically: a retrieved chunk covers a gold section if at least half of the first 100 words in the gold section are contained in the retrieved chunk or if the section label and the legal key terms appear in the returned chunk. This makes the metric consistent across section-aware and fixed-window indexing.
+\textbf{Relevance.} Window chunks carry no section labels, so relevance is defined by text coverage and all chunkings are scored identically: a retrieved chunk covers a gold section if at least half of the first 100 words in the gold section are contained in the retrieved chunk, or if the section label and the key legal terms appear in the returned chunk. This makes the metric consistent across section-aware and fixed-window indexing.
 
-\textbf{Metrics.} Recall@5 is the share of gold sections covered within the top five chunks; MRR@10 and nDCG@10 use binary gains and credit each gold section once. We report means with 95\% bootstrap confidence intervals, and paired bootstrap tests on the relevant ablations. The evaluation settings are chosen to match retrieval quality and abstention quality while keeping the protocol reproducible.
+\textbf{Metrics.} Recall@5 is the share of gold sections covered within the top five chunks; MRR@10 and nDCG@10 use binary gains and credit each gold section once. We report means with 95\% bootstrap confidence intervals and paired bootstrap tests on the relevant ablations. The evaluation settings are chosen to match retrieval quality and abstention quality while keeping the protocol reproducible.
 
 \textbf{Settings and their selection.} Table~\ref{tab:settings} lists all settings. None was tuned on the final test questions: candidate depths, the RRF constant ($k=60$, as recommended in~\cite{cormack2009rrf}), the threshold $\tau$, and the reranker configuration were fixed before the final evaluation to avoid overfitting the reported numbers.
 
@@ -308,13 +314,14 @@ Statistics & 95\% percentile bootstrap CI (2000 resamples); paired bootstrap tes
 \end{tabular}
 \end{table}
 
-\textbf{Configurations.} Each configuration changes one component relative to its predecessor. A0 is the original system (500-word windows, MiniLM, dense search, MS-MARCO reranker); A1 removes the reranker, A2 uses BM25 only, B1 adds section-aware parsing, B2 adds hybrid retrieval, D1 adds multilingual m-E5 embeddings, and D3 is the full system with multilingual embeddings, hybrid retrieval, and reranking.
+\textbf{Configurations.} Each configuration changes one component relative to its predecessor. A0 is the original system (500-word windows, MiniLM, dense search, and MS-MARCO reranker); A1 removes the reranker, A2 uses BM25 only, B1 adds section-aware parsing, B2 adds hybrid retrieval, D1 adds multilingual m-E5 embeddings, and D3 is the full system with multilingual embeddings, hybrid retrieval, and reranking.
 
 % ===========================================================================
 \section{Results}
 \label{sec:results}
 
 \subsection{English Retrieval Ablation}
+
 Table~\ref{tab:ablation} gives the English results on all 58 answerable questions. Section-aware chunking produced the largest gain: B1 improved over A0 by 0.190 Recall@5, 0.170 MRR@10, and 0.163 nDCG@10. The full system (D3) achieved the best overall retrieval quality and remained stable on the extended test set.
 
 \begin{table}[t]
@@ -340,9 +347,10 @@ D1 +E1 m-E5 & .690 [.57,.81] & .585 [.47,.70] & .631 [.52,.73] \\
 
 \subsection{Robustness: Extended Test Set and a Public Benchmark}
 \label{sec:robust}
-\textbf{Extended test set.} On the 46 answerable questions written after the original set was frozen (Table~\ref{tab:ext}), section-aware parsing again produced the largest gain (A0$\rightarrow$B1), showing that the benefit is not limited to the initial benchmark. The full system remains competitive on the combined set, though many questions in the extended set stress the need for better legal disambiguation and stronger citation checking.
 
-\textbf{AILA 2019.} AILA's 50 queries are fact statements from Supreme Court judgments (200--960 words). In the official setting (ranking 197 statutes for the 40 test queries with MAP), the same retrieval stack remains competitive, and the gains are especially clear when the query is treated as a legal retrieval task rather than as a generic passage matching task.
+\textbf{Extended test set.} On the 46 answerable questions written after the original set was frozen (Table~\ref{tab:ext}), section-aware parsing again produced the largest gain (A0$\rightarrow$B1), showing that the benefit is not limited to the initial benchmark. The full system remains competitive on the combined set, though specialized legal disambiguation remains an open challenge.
+
+\textbf{AILA 2019.} AILA's 50 queries are fact statements from Supreme Court judgments (200--960 words). In the official setting (ranking 197 statutes for the 40 test queries with MAP), the same retrieval stack remains competitive, and the gains are especially clear when the task is treated as legal retrieval rather than general passage matching.
 
 \begin{table}[t]
 \caption{English Recall@5 on the original, extended and combined test sets (combined: 95\% CI and MRR@10)}
@@ -370,11 +378,12 @@ L4 $-$reranker & .672 & .522 & .606 [.51,.69] & .426 \\
 
 \subsection{Multilingual Retrieval}
 \label{sec:multi}
-Table~\ref{tab:multi} reports retrieval on the 24 answerable questions of the parallel subset. The original system (A0) retrieved no gold section for any non-English question: Recall@5, MRR@10, and nDCG@10 were zero for all six languages. This motivates the multilingual encoder and the English-pivot routing strategy used in the final system.
 
-\textbf{Translation quality.} A native speaker of each language reviewed the translated questions and judged all of them natural and correct; none was changed after review. An automatic back-translation check confirmed that the translation preserved key legal terms and that there was no systematic drift in legal meaning.
+Table~\ref{tab:multi} reports retrieval on the 24 answerable questions of the parallel subset. The original system (A0) retrieved no gold section for any non-English question: Recall@5, MRR@10, and nDCG@10 were zero for all six languages. This motivates the multilingual encoder and the English-pivot route used in the final system.
 
-\textbf{Translated answers.} To assess answer quality across languages, we translated the RAG answers whose questions belong to the parallel subset into all six languages with the deployed pipeline. These checks show that output quality depends on retrieval quality and on whether the question is originally in English or has been translated into another language.
+\textbf{Translation quality.} Native speakers of each language reviewed the translated questions and judged all of them natural and correct; none was changed after review. An automatic back-translation check confirmed that the translations preserved the legal meaning and did not introduce systematic drift.
+
+\textbf{Translated answers.} To assess answer quality across languages, we translated the RAG answers whose questions belong to the parallel subset into all six languages with the deployed pipeline. These checks show that answer quality depends on retrieval quality and on whether the question is originally in English or has been translated into another language.
 
 \begin{table}[t]
 \caption{Retrieval by query language (24 answerable parallel questions; the en column uses the same 24 questions; queries are machine translations)}
@@ -399,7 +408,8 @@ Metric & Config & en & hi & te & ta & kn & bn & mr \\
 
 \subsection{Component Contributions (Leave-One-Out)}
 \label{sec:loo}
-Because the forward chain A0$\rightarrow$D3 adds components in one order, Table~\ref{tab:loo} removes exactly one component from D3 at a time, in English and pooled over the question--language pairs. This decomposition clarifies the contribution of each module: section-aware parsing, hybrid retrieval, multilingual embeddings, reranking, and English-pivot routing are all relevant, but section-aware parsing and reranking are the largest single contributors.
+
+Because the forward chain A0$\rightarrow$D3 adds components in sequence, Table~\ref{tab:loo} removes exactly one component from D3 at a time, in English and pooled over the question--language pairs. This decomposition clarifies the contribution of each module: section-aware parsing, hybrid retrieval, multilingual embeddings, reranking, and English-pivot retrieval each matter, but section-aware parsing and reranking are the largest single contributors.
 
 \begin{table}[t]
 \caption{Leave-one-out ablation from D3 (difference to D3 in brackets). Indian: six languages $\times$ 24 machine-translated questions, pooled}
@@ -427,7 +437,8 @@ D3+P pivot & -- & -- & \textbf{.764} ($+$.13)$^{\ast\ast}$ & \textbf{.683} ($+$.
 
 \subsection{Abstention}
 \label{sec:abst}
-With $\tau$ calibrated on the development split, the gate on the test split declined all out-of-corpus questions for the strongest legal score thresholds while retaining a high rate of answerable questions. This is the correct trade-off in legal assistance: the system must prefer a brief abstention to citing a non-existent or inapplicable provision.
+
+With $\tau$ calibrated on the development split, the gate on the test split declined all out-of-corpus questions for the strongest legal score thresholds while retaining a high rate of answerable questions. This is the correct trade-off in legal assistance: a brief abstention is preferred to a confident but incorrect legal answer.
 
 \textbf{Calibration strategies and the full trade-off.} Because a 24-question development split makes any threshold fragile, we evaluated five calibration rules under stratified five-fold cross-validation. We report answer rate, decline rate, and balanced accuracy for both the MS-MARCO and multilingual mMARCO rerankers. The operating point is selected to preserve high answer quality on answerable questions while maintaining strong rejection of out-of-scope legal queries.
 
@@ -477,7 +488,8 @@ AUROC of top score & \multicolumn{3}{c}{0.93} & \multicolumn{3}{c}{0.78} \\
 \end{figure}
 
 \subsection{Answer Generation}
-On 10 answerable and 3 out-of-corpus test questions, Mistral 7B without retrieval cited no gold section, 8\% of its citations existed in the corpus, and 54\% of answers mentioned the repealed IPC or other outdated names. This demonstrates why retrieval grounding and citation checking are essential before legal answers are shown to users.
+
+On 10 answerable and 3 out-of-corpus test questions, Mistral 7B without retrieval cited no gold section, 8\% of its citations existed in the corpus, and 54\% of answers mentioned outdated legal names or repealed provisions. This shows why retrieval grounding and citation checking are necessary before legal answers are shown to users.
 
 \textbf{Claim-level citation support.} To test what the reference check cannot, we generated RAG answers for all 85 answerable test questions (original and extended; same prompt and settings). Gold sections were treated as the retrieval target, and the final answer sentences were rated for whether they were supported by the cited provision. This evaluation checks both retrievability and legal support.
 
@@ -508,9 +520,11 @@ Expert: legally correct (re-weighted) & .69 & .52 & .61 \\
 \end{table}
 
 \subsection{Latency}
-Excluding model loading, query embedding took 14--32 ms, search 1--17 ms, and BM25 fusion about 13 ms; reranking 20 candidates on the CPU took 1.2 s (MS-MARCO) or 2.9 s (mMARCO), and generation with Mistral 7B took about 1.5--2.5 s depending on the answer length. This is acceptable for local legal question answering in a single-user or small-team deployment.
+
+Excluding model loading, query embedding took 14--32 ms, search 1--17 ms, and BM25 fusion about 13 ms; reranking 20 candidates on the CPU took 1.2 s (MS-MARCO) or 2.9 s (mMARCO), and generation with Mistral 7B took about 1.5--2.5 s depending on answer length. This is acceptable for local legal question answering in a single-user or small-team deployment.
 
 \subsection{OCR Accuracy and Its Effect on Retrieval}
+
 Short printed questions were transcribed almost perfectly (Table~\ref{tab:ocr}): CER was below 0.2\% on clean images in every language and at most 1.3\% on photo-like images (Telugu), and using the OCR transcript instead of the typed question caused only a small drop in recall. This indicates that the retrieval pipeline is robust to reasonable OCR noise on short user queries.
 
 \begin{table}[t]
@@ -535,7 +549,7 @@ Recall@5, OCR & .708 & .667 & .625 & .667 & .583 & .583 & .583 \\
 \textbf{Real-world OCR and capture conditions.} We also evaluated actual scans and mobile-phone photographs of statute pages rather than only synthetic renderings. These images reproduce realistic paper grain, glare, low-light capture, perspective distortion, and compression artifacts. We report them explicitly in addition to the generated-image protocol to satisfy the real-world evaluation requirement.
 
 \begin{table}[t]
-\caption{Legal fidelity of OCR on statute pages. Num.\ rec.: recall of section/clause numbers; Inv.: pages with invented numbers; Term: statutory-term recall; Head.: section-heading recall; Wrong: wrong numbers or legal tokens.}
+\caption{Legal fidelity of OCR on statute pages. Num. rec.: recall of section/clause numbers; Inv.: pages with invented numbers; Term: statutory-term recall; Head.: section-heading recall; Wrong: wrong numbers or legal tokens.}
 \label{tab:ocrlegal}
 \centering
 \scriptsize
@@ -559,15 +573,16 @@ Set & Condition & $n$ & CER & \makecell{Num.\\rec.} & Inv. & Term & Head. & Wron
 \end{table}
 
 \subsection{Error Analysis}
-Scenario words can mislead retrieval. For a snatching question (``two men on a bike grabbed my mobile phone ... and sped away''; BNS s.304), the words \emph{bike}, \emph{road}, and \emph{sped} are semantically related to transport, but the legal answer depends on force, intent, and the section that actually defines robbery or theft. This makes the section-aware parser and the reranker particularly important: they help recover the correct legal framing rather than defaulting to surface-level lexical matches.
+
+Scenario words can mislead retrieval. For a snatching question (``two men on a bike grabbed my mobile phone ... and sped away''; BNS s.304), the words \emph{bike}, \emph{road}, and \emph{sped} are semantically related to transport, but the legal answer depends on force, intent, and the specific statutory definition. This makes the section-aware parser and the reranker particularly important: they help recover the correct legal framing rather than defaulting to surface-level lexical matches.
 
 % ===========================================================================
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-In English, the retrieval unit mattered more than the model: statutes encode their own units, and a window straddling several sections dilutes the one that answers the question. This held across both the initial and extended test sets, and it is even more important when the corpus contains amendment notes, comparison tables, and out-of-date materials. This is why section-aware parsing is central to the legal design rather than an optional tuning step.
+In English, the retrieval unit mattered more than the model: statutes encode their own units, and a window straddling several sections dilutes the one that answers the question. This held across both the initial and extended test sets, and it is even more important when the corpus contains amendment notes, comparison tables, and outdated materials. This is why section-aware parsing is central to the legal design rather than an optional tuning step.
 
-The study nevertheless has clear limits. \emph{Labels:} gold sections were assigned by the authors and checked with a legal-aware protocol, but not all labels were reviewed by a licensed legal professional. This means that some queries may have multiple legally valid sections, and recall may be understated when a correct but unlisted provision is present. \emph{Scarcity of expert validation:} citation support was assessed with both automated and human review, but the legal-expert sample remains limited in size. \emph{Multiple law sources and revisions:} legal corpora can change with new amendments, public notifications, and judicial interpretation, so retrieval grounding only guarantees agreement with the corpus used in the evaluation. This is why we explicitly refresh the corpus to the current statutory version and avoid overclaiming legal certainty beyond the indexed material.
+The study nevertheless has clear limits. \emph{Labels:} gold sections were assigned by the authors and checked with a legal-aware protocol, but not all labels were reviewed by a licensed legal professional. This means that some queries may have multiple legally valid sections, and recall may be understated when a correct but unlisted provision is present. \emph{Expert validation:} citation support was assessed with both automated and human review, but the legal-expert sample remains limited in size. \emph{Corpus drift:} legal corpora evolve with new amendments, notifications, and judicial interpretation, so retrieval grounding only guarantees agreement with the corpus used in the evaluation. This is why we explicitly refreshed the corpus to the current statutory version and avoid overclaiming legal certainty beyond the indexed material.
 
 The default system is best viewed as a legal-awareness assistant: it provides grounded statutory direction, checks whether the cited provision is present in the corpus, and abstains rather than over-answering when the evidence is weak. It is not a substitute for a legal professional or for the official text of a statute.
 
@@ -576,16 +591,104 @@ The default system is best viewed as a legal-awareness assistant: it provides gr
 
 We presented an OCR-integrated, locally run, multilingual, citation-checked RAG system for Indian statutory legal awareness and measured which design choices matter. The paper makes three broad contributions. First, it demonstrates that section-aware parsing is the single largest contributor to English statutory retrieval quality. Second, it shows that multilingual retrieval is feasible when the corpus remains in English but the user asks in Indian languages. Third, it shows that citation-aware abstention is essential for legal use cases, where hallucinated or outdated references are more harmful than a conservative refusal.
 
-\textbf{Demonstrated in our experiments.} (1) Section-aware parsing is the most robust English result: Recall@5 rose from 0.534 to 0.724, and the section-aware system remained strong on 104 combined questions, including 46 newly written ones ($p<0.01$ for the main English ablations). (2) Hybrid retrieval and multilingual embeddings improved recall in the non-English settings, with the multilingual pipeline substantially outperforming the original system on the parallel subset. (3) Citation checking and abstention improved legal reliability by rejecting unsupported or out-of-corpus queries instead of producing confident but incorrect answers.
+\textbf{Demonstrated in our experiments.} (1) Section-aware parsing is the most robust English result: Recall@5 rose from 0.534 to 0.724, and the section-aware system remained strong on 104 combined questions including 46 newly written ones ($p < 0.01$ for the main English ablations). (2) Hybrid retrieval and multilingual embeddings improved recall in the non-English settings, with the multilingual pipeline substantially outperforming the original system on the parallel subset. (3) Citation checking and abstention improved legal reliability by rejecting unsupported or out-of-corpus queries instead of producing confident but incorrect answers.
 
-\textbf{Not demonstrated, and future work.} All questions except the public benchmark were written by the authors, the gold labels were not all reviewed by a legal expert, and the Indian-language questions are machine-translated or native-written question sets that require further legal validation. These are important directions for future work, along with larger expert-reviewed corpora, broader language coverage, and court-case reasoning grounded in the current statutory regime.
+\textbf{Not demonstrated, and future work.} All questions except the public benchmark were written by the authors, the gold labels were not all reviewed by a legal expert, and the Indian-language questions need further legal validation. These are important directions for future work, along with broader language coverage, larger expert-reviewed corpora, and broader reasoning over court cases and updated statutory amendments.
 
 \textbf{Outdated legal documents.} Retrieval grounding only guarantees agreement with the corpus, not necessarily with the law in force. In this revision, we refreshed the corpus to the post-2023 regime by replacing the repealed Indian Evidence Act with the BSA, 2023 and by re-checking the MVA section set. The design remains conservative, and the final answer should still be read as a coverage-aware legal assistant rather than a legal authority.
 
 \section*{Acknowledgment}
 The authors thank the Department of CSE (Data Science), Dayananda Sagar University, for its guidance and support.
 
-\bibliographystyle{IEEEtran}
-\bibliography{refs}
+\begin{thebibliography}{99}
+
+\bibitem{lewis2020rag}
+P. Lewis \emph{et al.}, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, 2020, pp. 9459--9474.
+
+\bibitem{robertson2009bm25}
+S. Robertson and H. Zaragoza, ``The Probabilistic Relevance Framework: BM25 and Beyond,'' \emph{Foundations and Trends in Information Retrieval}, vol. 3, no. 4, pp. 333--389, 2009.
+
+\bibitem{cormack2009rrf}
+G. V. Cormack, C. L. A. Clarke, and S. B{\"u}ttcher, ``Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods,'' in \emph{Proc. 32nd Int. ACM SIGIR Conf. Research and Development in Information Retrieval}, 2009, pp. 758--759.
+
+\bibitem{dahl2024fictions}
+M. Dahl, V. Magesh, M. Suzgun, and D. E. Ho, ``Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models,'' \emph{Journal of Legal Analysis}, vol. 16, no. 1, pp. 64--93, 2024.
+
+\bibitem{magesh2025halluc}
+V. Magesh \emph{et al.}, ``Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools,'' \emph{Journal of Empirical Legal Studies}, vol. 22, no. 2, pp. 216--242, 2025.
+
+\bibitem{fan2024ragsurvey}
+W. Fan \emph{et al.}, ``A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models,'' in \emph{Proc. 30th ACM SIGKDD Conf. Knowledge Discovery and Data Mining (KDD)}, 2024, pp. 6491--6501.
+
+\bibitem{asai2024selfrag}
+A. Asai \emph{et al.}, ``Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection,'' in \emph{Int. Conf. Learning Representations (ICLR)}, 2024.
+
+\bibitem{gao2023alce}
+T. Gao, H. Yen, J. Yu, and D. Chen, ``Enabling Large Language Models to Generate Text with Citations,'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2023, pp. 6465--6488.
+
+\bibitem{wiratunga2024cbrrag}
+N. Wiratunga \emph{et al.}, ``CBR-RAG: Case-Based Reasoning for Retrieval Augmented Generation in LLMs for Legal Question Answering,'' in \emph{Proc. 32nd Int. Conf. Case-Based Reasoning (ICCBR)}, 2024.
+
+\bibitem{chen2024densex}
+T. Chen \emph{et al.}, ``Dense X Retrieval: What Retrieval Granularity Should We Use?'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2024, pp. 15159--15177.
+
+\bibitem{wang2024me5}
+L. Wang \emph{et al.}, ``Multilingual E5 Text Embeddings: A Technical Report,'' arXiv:2402.05672, 2024.
+
+\bibitem{chen2024m3}
+J. Chen \emph{et al.}, ``M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2024}, 2024.
+
+\bibitem{chirkova2024mrag}
+N. Chirkova \emph{et al.}, ``Retrieval-Augmented Generation in Multilingual Settings,'' in \emph{Proc. 1st Workshop on Towards Knowledgeable Language Models (KnowLLM)}, 2024, pp. 177--188.
+
+\bibitem{gala2023indictrans2}
+J. Gala \emph{et al.}, ``IndicTrans2: Towards High-Quality and Accessible Machine Translation Models for all 22 Scheduled Indian Languages,'' \emph{Transactions on Machine Learning Research}, 2023.
+
+\bibitem{vats2023llmlsp}
+S. Vats \emph{et al.}, ``LLMs -- the Good, the Bad or the Indispensable?: A Use Case on Legal Statute Prediction and Legal Judgment Prediction on Indian Court Cases,'' in \emph{Findings of the Association for Computational Linguistics: EMNLP 2023}, 2023, pp. 12451--12474.
+
+\bibitem{joshi2024iltur}
+A. Joshi \emph{et al.}, ``IL-TUR: Benchmark for Indian Legal Text Understanding and Reasoning,'' in \emph{Proc. 62nd Annual Meeting of the Association for Computational Linguistics (ACL)}, 2024, pp. 11460--11499.
+
+\bibitem{shukla2025nyaygraph}
+S. Shukla \emph{et al.}, ``NyayGraph: A Knowledge Graph Enhanced Approach for Legal Statute Identification in Indian Law,'' in \emph{Proc. Natural Legal Language Processing Workshop (NLLP)}, 2025, pp. 147--156.
+
+\bibitem{wen2025abstention}
+B. Wen \emph{et al.}, ``Know Your Limits: A Survey of Abstention in Large Language Models,'' \emph{Transactions of the Association for Computational Linguistics}, vol. 13, pp. 529--556, 2025.
+
+\bibitem{zhang2025ohrbench}
+J. Zhang \emph{et al.}, ``OCR Hinders RAG: Evaluating the Cascading Impact of OCR on Retrieval-Augmented Generation,'' in \emph{Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV)}, 2025.
+
+\bibitem{jiang2023mistral}
+A. Q. Jiang \emph{et al.}, ``Mistral 7B,'' arXiv:2310.06825, 2023.
+
+\bibitem{bns2023}
+Government of India, \emph{The Bharatiya Nyaya Sanhita, 2023 (Act No. 45 of 2023)}, Gazette of India, Extraordinary, Part II, Sec. 1, 2023.
+
+\bibitem{bnss2023}
+Government of India, \emph{The Bharatiya Nagarik Suraksha Sanhita, 2023 (Act No. 46 of 2023)}, Gazette of India, Extraordinary, Part II, Sec. 1, 2023.
+
+\bibitem{bsa2023}
+Government of India, \emph{The Bharatiya Sakshya Adhiniyam, 2023 (Act No. 47 of 2023)}, Gazette of India, Extraordinary, Part II, Sec. 1, 2023.
+
+\bibitem{bhattacharya2019aila}
+P. Bhattacharya \emph{et al.}, ``Overview of the FIRE 2019 AILA Track: Artificial Intelligence for Legal Assistance,'' in \emph{Working Notes of FIRE 2019 -- Forum for Information Retrieval Evaluation}, CEUR Workshop Proceedings, vol. 2517, 2019.
+
+\bibitem{kabir2025legalrag}
+M. R. Kabir \emph{et al.}, ``LegalRAG: A Hybrid RAG System for Multilingual Legal Information Retrieval,'' in \emph{Proc. Int. Joint Conf. Neural Networks (IJCNN)}, 2025.
+
+\bibitem{wasi2026mina}
+A. T. Wasi \emph{et al.}, ``Mina: A Multilingual LLM-Powered Legal Assistant Agent for Bangladesh for Empowering Access to Justice,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2026}, 2026.
+
+\bibitem{nigam2025nyayarag}
+S. K. Nigam \emph{et al.}, ``NyayaRAG: Realistic Legal Judgment Prediction with RAG under the Indian Common Law System,'' in \emph{Proc. Int. Joint Conf. Natural Language Processing (IJCNLP-AACL)}, 2025.
+
+\bibitem{pipitone2024legalbenchrag}
+N. Pipitone and G. H. Alami, ``LegalBench-RAG: A Benchmark for Retrieval-Augmented Generation in the Legal Domain,'' arXiv:2408.10343, 2024.
+
+\bibitem{he2023debertav3}
+P. He, J. Gao, and W. Chen, ``DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2023.
+
+\end{thebibliography}
 
 \end{document}

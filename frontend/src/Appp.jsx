@@ -1014,7 +1014,15 @@ function ReportView({ onNavigate, isDemo }) {
 
     ];
 
-    const whatYouCanDo = isDemoResult ? result.whatYouCanDo : (toItems(parsed.todo).length ? toItems(parsed.todo) : fallbackTodo);
+    const refused = !isDemoResult && result.abstained;
+
+    const whatYouCanDo = isDemoResult ? result.whatYouCanDo : refused ? [
+
+      "Contact the District Legal Services Authority for free legal aid (national helpline 15100).",
+
+      "Try describing your situation in more detail: who is involved, what happened and when."
+
+    ] : (toItems(parsed.todo).length ? toItems(parsed.todo) : fallbackTodo);
 
     const importantNotes = isDemoResult ? result.importantNotes : (toItems(parsed.notes).length ? toItems(parsed.notes) : fallbackNotes);
 
@@ -1180,7 +1188,7 @@ function ReportView({ onNavigate, isDemo }) {
 
 
 
-            <div>
+            <div className={refused ? 'hidden' : ''}>
 
               <h3 className="text-lg font-semibold text-slate-800 mb-3 flex items-center">
 
@@ -1298,7 +1306,7 @@ function ReportView({ onNavigate, isDemo }) {
 
 
 
-            <div>
+            <div className={refused ? 'hidden' : ''}>
 
               <h3 className="text-lg font-semibold text-slate-800 mb-3 flex items-center">
 

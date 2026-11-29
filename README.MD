@@ -52,7 +52,7 @@ requirements-translation.txt   separate environment for the IndicTrans2 worker
    `ai4bharat/indictrans2-indic-en-dist-200M`, and log in with `huggingface-cli login`.
 4. **Build the index** (once, or after adding Acts to `app/data/`)
    ```bash
-   python research/eval/build_index.py --out app/data/faiss_db_app_v3 --chunking statute ^
+   python research/eval/build_index.py --out app/data/faiss_db_app_v4 --chunking statute ^
      --embedding intfloat/multilingual-e5-small --passage-prefix "passage: " ^
      --exclude "INDIAN EVIDENCE ACT" "the protection of civil.pdf"
    ```

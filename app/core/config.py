@@ -104,6 +104,10 @@ class Settings(BaseSettings):
     query_rewrite: bool = True
     # Let the LLM confirm the retrieved provisions govern the question before answering.
     relevance_check: bool = True
+    # Let the LLM pick the 1-2 Acts that govern the question; their sections are searched
+    # separately and preferred in the ranking (fixes lay wording such as "salary not paid").
+    act_routing: bool = False
+    act_routing_boost: float = 3.0
     translation_cache_dir: str = ""  # empty = default Hugging Face cache
     # Python of the separate environment that runs IndicTrans2 (needs transformers 4.x)
     translation_python: str = "python"

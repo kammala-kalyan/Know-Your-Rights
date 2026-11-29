@@ -1,0 +1,207 @@
+\documentclass{article}
+\usepackage[paperwidth=297mm,paperheight=210mm,margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault]{plex-sans}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\pagestyle{empty}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\graphicspath{{D:/D/Head/Minor Project/KnowYourRights/Submission Documents/}}
+
+\definecolor{deep}{HTML}{0E3B3B}
+\definecolor{sea}{HTML}{5FAA93}
+\definecolor{gold}{HTML}{C9A462}
+\definecolor{ink}{HTML}{0B2626}
+\definecolor{rule}{HTML}{C9A462}
+% diagram palette
+\definecolor{cBlue}{HTML}{4A8FD9}   \definecolor{fBlue}{HTML}{EAF3FC}
+\definecolor{cOrange}{HTML}{E8973A} \definecolor{fOrange}{HTML}{FDF1E3}
+\definecolor{cGreen}{HTML}{4FAE6A}  \definecolor{fGreen}{HTML}{E9F6EC}
+\definecolor{cPurple}{HTML}{9B6BD3} \definecolor{fPurple}{HTML}{F3ECFB}
+\definecolor{cTeal}{HTML}{2FA7A3}   \definecolor{fTeal}{HTML}{E5F5F4}
+\definecolor{cPink}{HTML}{D9537A}   \definecolor{fPink}{HTML}{FCE9EF}
+\definecolor{cGray}{HTML}{6B7C8C}   \definecolor{fGray}{HTML}{EEF2F5}
+
+\setlist[itemize]{label={\scriptsize\textbullet},leftmargin=2.6mm,labelsep=1.2mm,itemsep=0.35mm,parsep=0pt,topsep=0.6mm,before=\raggedright}
+\newcommand{\head}[2][white]{{\color{#1}\fontsize{13.5}{16}\selectfont\bfseries #2}\par\vspace{1.6mm}}
+\newcommand{\sub}[1]{\vspace{1mm}{\bfseries #1}\par}
+
+% diagram box: name, x, y, color, fill, title, body
+\newcommand{\dbox}[7]{%
+  \node[draw=#4,fill=#5,line width=0.7pt,rounded corners=2.2mm,minimum width=20mm,minimum height=21mm,
+        text width=18mm,align=center,anchor=north west,inner sep=1mm,font=\fontsize{5}{6.3}\selectfont] (#1) at (#2,#3)
+  {{\color{#4!70!black}\fontsize{6.4}{7.6}\selectfont\bfseries #6}\\[0.8mm]{\color{ink} #7}};}
+\tikzset{flow/.style={-{Triangle[length=2.2mm,width=2.4mm]},line width=1.6pt}}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[remember picture,overlay,x=1mm,y=-1mm]
+\begin{scope}[shift={(current page.north west)}]
+
+% ------------------------------------------------------------ panels
+\fill[deep]  (4,4)    rectangle (293,86);
+\fill[sea]   (4,86)   rectangle (122,174);
+\fill[gold]  (4,174)  rectangle (122,206);
+\fill[white] (122,86) rectangle (293,179);
+\fill[sea]   (122,179) rectangle (293,206);
+
+% ------------------------------------------------------------ header: logo + title
+\node[anchor=north west] at (9,13) {\includegraphics[width=38mm]{KYR_Logo.png}};
+\node[anchor=north west,text width=92mm,align=left,text=white] at (50,12) {%
+  {\fontsize{11}{13}\selectfont\bfseries\color{gold} SITUATIONAL LEGAL AWARENESS ENGINE}\par\vspace{1.5mm}
+  {\fontsize{40}{42}\selectfont\bfseries Know\hspace{3.2mm}Your\\[-1mm] Rights}\par\vspace{3.5mm}
+  {\fontsize{10.5}{13.5}\selectfont An OCR-Integrated Multilingual Retrieval-Augmented Generation System for Situational Legal Awareness and Accessible Legal Information}\par\vspace{3mm}
+  {\fontsize{8}{10}\selectfont\color{gold} Ask in English, Hindi, Telugu, Tamil, Kannada, Bengali or Marathi}};
+
+% ------------------------------------------------------------ header: summary
+\node[anchor=north west,text width=141mm,align=justify,text=white] at (148,11) {%
+  \fontsize{9.2}{12.6}\selectfont Many people do not know which law applies to the situation they are facing, because legal texts are long, formal and mostly in English. Our system lets a user describe a problem in everyday language, finds the governing sections of Indian law, and returns a clear, structured explanation with verified section citations, in the user's own language.};
+\draw[rule,line width=1pt] (148,39) -- (213,39);
+\draw[rule,line width=1pt] (224,39) -- (289,39);
+
+\node[anchor=north west,text width=65mm,align=flush left,text=white,font=\fontsize{7.7}{10}\selectfont] at (148,43) {%
+  \head{Introduction}
+  \fontsize{7.7}{10}\selectfont
+  Large language models answer fluently but can invent laws and section numbers. Retrieval-Augmented Generation (RAG) grounds each answer in the actual statute text. We add OCR for scanned documents, statute-aware parsing, multilingual search and an automatic citation check, and the system declines questions that its legal corpus does not cover.};
+
+\node[anchor=north west,text width=65mm,align=left,text=white,font=\fontsize{7.7}{10}\selectfont] at (224,43) {%
+  \head{Objectives}
+  \fontsize{7.7}{10}\selectfont
+  \begin{itemize}
+  \item Explain the law for a situation in simple language
+  \item Support English and six Indian languages
+  \item Read scanned legal documents using OCR
+  \item Retrieve the exact governing statute sections
+  \item Verify citations; refuse when evidence is weak
+  \item Run on a single 16\,GB laptop
+  \end{itemize}};
+
+% ------------------------------------------------------------ methodology
+\node[anchor=north west,text width=54mm,align=left,text=ink,font=\fontsize{6.4}{7.9}\selectfont] at (8,92) {%
+  \head[deep]{Methodology}
+  \fontsize{6.4}{7.9}\selectfont\raggedright
+  \sub{Pipeline}
+  \begin{itemize}
+  \item Documents read with PyMuPDF; scans and images with IndicOCR
+  \item Statutes parsed into section-level chunks (2,126 chunks)
+  \item Hybrid search: multilingual-E5 vectors (FAISS) + BM25, fused with RRF
+  \item Cross-encoder reranking; abstain if evidence is weak
+  \item Mistral 7B writes a 5-part answer with citations
+  \item Citations checked against retrieved sections
+  \item IndicTrans2 translates questions and answers
+  \end{itemize}
+  \sub{Legal Corpus}
+  \begin{itemize}
+  \item Constitution of India; BNS, BNSS, Indian Evidence Act
+  \item Consumer Protection, IT and Motor Vehicles Acts
+  \item POCSO, Domestic Violence and POSH Acts; FAQs
+  \end{itemize}
+  \sub{Technologies}
+  \begin{itemize}
+  \item React + Vite, FastAPI (Python), FAISS, BM25
+  \item IndicOCR, IndicTrans2, Ollama + Mistral 7B
+  \end{itemize}};
+
+% ------------------------------------------------------------ results
+\node[anchor=north west,text width=52mm,align=left,text=ink,font=\fontsize{7.1}{8.9}\selectfont] at (66,92) {%
+  \head[deep]{Results / Findings}
+  \fontsize{7.1}{8.9}\selectfont\raggedright
+  \begin{itemize}
+  \item \textbf{Section-aware parsing} raised English Recall@5 from \textbf{0.534 to 0.724} over 500-word windows
+  \item \textbf{Full system:} Recall@5 \textbf{0.741}, MRR@10 \textbf{0.610}, nDCG@10 \textbf{0.651} (58 questions)
+  \item \textbf{Indian languages:} Recall@5 \textbf{0.583--0.667}; the English-only baseline retrieved \textbf{0}
+  \item \textbf{95\%} of answer citations point to a retrieved section
+  \item Law-student review: \textbf{62\%} of cited statements supported, \textbf{69\%} legally correct
+  \item Abstention balanced accuracy \textbf{0.69--0.83}
+  \item OCR reads section headings reliably at 200\,dpi; low-resolution photos still alter numbers
+  \item Retrieval in \textbf{$\approx$3\,s}; full answer $\approx$77\,s with a local 7B model
+  \end{itemize}};
+
+% ------------------------------------------------------------ analysis + chart
+\node[anchor=north west,text width=44mm,align=left,text=ink,font=\fontsize{7.1}{8.9}\selectfont] at (127,92) {%
+  \head[deep]{Analysis}
+  \fontsize{7.1}{8.9}\selectfont\raggedright
+  \begin{itemize}
+  \item Sections are the natural unit of law: retrieving whole sections beats fixed text windows
+  \item The multilingual encoder and reranker make Indian-language search possible
+  \item The citation check flags any section the model cites but did not retrieve
+  \item Refusing weak-evidence questions trades coverage for safety
+  \end{itemize}};
+
+% Recall@5 bar chart
+\begin{scope}[shift={(128,171)}]
+  \node[anchor=south west,text=ink,font=\fontsize{5.8}{7}\selectfont\bfseries] at (0,-25.5) {Recall@5 by question language};
+  \foreach \i/\lab/\v in {0/EN/0.741,1/HI/0.667,2/TE/0.667,3/TA/0.667,4/KN/0.625,5/BN/0.583,6/MR/0.583} {
+    \pgfmathsetmacro{\h}{\v*27}
+    \pgfmathsetmacro{\xx}{\i*6.1+1}
+    \fill[sea!85!deep] (\xx,0) rectangle ++(4.4,-\h);
+    \node[font=\fontsize{4.6}{5}\selectfont,text=ink,anchor=south] at (\xx+2.2,-\h-0.1) {\v};
+    \node[font=\fontsize{5}{6}\selectfont\bfseries,text=ink,anchor=north] at (\xx+2.2,0.3) {\lab};
+  }
+  \draw[ink!60,line width=0.4pt] (0,0) -- (43.5,0);
+\end{scope}
+
+% ------------------------------------------------------------ architecture diagram
+\fill[fGray!60] (174,89) rectangle (291,176);
+\draw[cGray!40,line width=0.6pt,rounded corners=3mm] (175.5,90.5) rectangle (289.5,169.5);
+
+\node[anchor=north west,font=\fontsize{6}{7}\selectfont\bfseries,text=cGray] at (178,92) {INGESTION};
+\dbox{doc}{178}{96}{cGray}{fGray}{Legal Documents}{PDF, DOCX, TXT\\ and images\\ Acts, FAQs}
+\dbox{ocr}{200.5}{96}{cOrange}{fOrange}{Text \& OCR}{PyMuPDF\\ python-docx\\ IndicOCR for scans}
+\dbox{parse}{223}{96}{cGreen}{fGreen}{Section Parser}{Statute sections\\ act + section\\ metadata}
+\dbox{emb}{245.5}{96}{cPurple}{fPurple}{Embeddings}{multilingual-E5\\ Sentence\\ Transformers}
+\dbox{vec}{268}{96}{cTeal}{fTeal}{Vector Store}{FAISS index\\ + BM25\\ keyword index}
+
+\dbox{user}{178}{121}{cBlue}{fBlue}{User}{Describes a\\ situation in\\ 7 languages}
+\dbox{fe}{200.5}{121}{cOrange}{fOrange}{Frontend}{React + Vite\\ results, sources,\\ PDF export}
+\dbox{be}{223}{121}{cGreen}{fGreen}{Backend}{FastAPI\\ language detection\\ IndicTrans2}
+\dbox{ret}{245.5}{121}{cPurple}{fPurple}{Hybrid Retrieval}{Dense + BM25\\ RRF fusion\\ top candidates}
+\dbox{rr}{268}{121}{cPink}{fPink}{Reranker}{Cross-encoder\\ rescoring\\ abstention gate}
+
+\dbox{out}{200.5}{146}{cBlue}{fBlue}{Output to User}{Answer in user's\\ language with\\ sources}
+\dbox{tr}{223}{146}{cGreen}{fGreen}{Translation}{IndicTrans2\\ citations and\\ numbers protected}
+\dbox{chk}{245.5}{146}{cTeal}{fTeal}{Citation Check}{Cited sections vs.\\ retrieved ones\\ flags unverified}
+\dbox{llm}{268}{146}{cPink}{fPink}{LLM}{Mistral 7B\\ 5-part structured\\ answer}
+
+\draw[flow,cGray]   (doc.east) -- (ocr.west);
+\draw[flow,cOrange] (ocr.east) -- (parse.west);
+\draw[flow,cGreen]  (parse.east) -- (emb.west);
+\draw[flow,cPurple] (emb.east) -- (vec.west);
+\draw[flow,cTeal,dashed] (vec.south) -- ++(0,2.2) -| (ret.north);
+\draw[flow,cBlue]   (user.east) -- (fe.west);
+\draw[flow,cOrange] (fe.east) -- (be.west);
+\draw[flow,cGreen]  (be.east) -- (ret.west);
+\draw[flow,cPurple] (ret.east) -- (rr.west);
+\draw[flow,cPink]   (rr.south) -- (llm.north);
+\draw[flow,cPink]   (llm.west) -- (chk.east);
+\draw[flow,cTeal]   (chk.west) -- (tr.east);
+\draw[flow,cGreen]  (tr.west) -- (out.east);
+\node[anchor=north west,text width=19mm,align=center,font=\fontsize{5}{6.2}\selectfont,text=cPink!70!black] at (178,149) {\textbf{Out of scope?}\\ The system refuses instead of guessing};
+
+\node[anchor=north,text width=112mm,align=center,font=\fontsize{6}{7.5}\selectfont\bfseries,text=ink] at (232.5,170.8)
+  {Fig: OCR-integrated multilingual RAG workflow (Documents $\rightarrow$ OCR $\rightarrow$ Sections $\rightarrow$ FAISS + BM25 $\rightarrow$ Rerank $\rightarrow$ LLM $\rightarrow$ Citation check $\rightarrow$ Translated answer)};
+
+% ------------------------------------------------------------ conclusion
+\node[anchor=north west,text width=108mm,align=left,text=white,font=\fontsize{7.9}{10.4}\selectfont] at (9,178.5) {%
+  \head{Conclusion}
+  \fontsize{7.9}{10.4}\selectfont
+  The system turns everyday descriptions of a problem into clear, cited explanations of Indian law in seven languages. Section-aware retrieval was the most effective improvement, and citation checks and refusals make the remaining errors visible. It is a legal-awareness aid, not a substitute for advice from a lawyer.};
+
+% ------------------------------------------------------------ authors / affiliations
+\node[anchor=north west,text width=58mm,align=left,text=white,font=\fontsize{7.4}{9.6}\selectfont] at (127,183) {%
+  {\fontsize{8.5}{10}\selectfont\bfseries Authors}\\[1mm]
+  Kammala Kalyan (ENG23DS0063)\\ Kondasani Sarayu (ENG23DS0066)\\ Bhumika Damodar Moger (ENG23DS0006)};
+\node[anchor=north west,text width=42mm,align=left,text=white,font=\fontsize{7.4}{9.6}\selectfont] at (190,183) {%
+  {\fontsize{8.5}{10}\selectfont\bfseries Guide}\\[1mm]
+  Dr. U. Pavan Kumar\\ Associate Professor\\ Dept. of CSE (Data Science)};
+\node[anchor=north west,text width=52mm,align=left,text=white,font=\fontsize{7.4}{9.6}\selectfont] at (238,183) {%
+  {\fontsize{8.5}{10}\selectfont\bfseries Affiliations}\\[1mm]
+  Dayananda Sagar University\\ School of Engineering, Bengaluru\\ Dept. of CSE (Data Science)};
+
+\end{scope}
+\end{tikzpicture}
+\end{document}

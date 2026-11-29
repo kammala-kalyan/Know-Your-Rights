@@ -82,6 +82,9 @@ Rules:
 - Never cite a section that is not in the context.
 - Do not leave the answer empty.
 - If not found, say: Information not found in legal documents.
+- The Indian Penal Code (IPC) and the Code of Criminal Procedure (CrPC) were repealed on
+  1 July 2024. Never mention them. Name each Act exactly as its citation header says:
+  BNS = Bharatiya Nyaya Sanhita, 2023; BNSS = Bharatiya Nagarik Suraksha Sanhita, 2023.
 
 LEGAL CONTEXT:
 {context}

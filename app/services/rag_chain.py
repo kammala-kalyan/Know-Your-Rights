@@ -30,7 +30,13 @@ from app.models.schemas import QueryResponse, SourceChunk
 from app.services.embeddings import embed_single
 from app.services.llm_client import chat_complete
 from app.services.reranker import rerank
-from app.services.vector_store import search_bm25, search_hybrid, search_hybrid_in_acts, search_similar
+from app.services.vector_store import (
+    search_bm25,
+    search_hybrid,
+    search_hybrid_in_acts,
+    search_similar,
+    section_hits,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -88,14 +94,19 @@ Rules:
   sets a limit, deadline, compensation or penalty that applies, say so plainly.
 - Under "What You Can Do" and "Important Notes", write short points, each on its own line
   starting with "- ".
-- Under "What You Can Do", give these steps in order: (1) the evidence to keep, (2) send a
-  written demand to the other side with a date to comply, (3) where to file: the authority,
-  claim or complaint the context provides, with its citation, (4) free legal aid from the
-  District Legal Services Authority (national helpline 15100).
-- If the other side owes the user money, add under "Important Notes": do not sign any
-  "full and final settlement" or waiver until you are paid in full.
+- Under "What You Can Do", give these steps in order: (1) the evidence to keep, (2) ONLY for
+  money, property or service disputes: send a written demand to the other side with a date to
+  comply, (3) where to file: the authority, Magistrate, police or complaint the context
+  provides, with its citation, (4) free legal aid from the District Legal Services Authority
+  (national helpline 15100).
+- Never advise contacting an abuser or attacker. If the user faces violence or threats, the
+  first step is: in immediate danger call 112 (police); women can also call 181.
+- Only when the user is owed unpaid salary, wages, a deposit, a refund or other dues, add
+  under "Important Notes": do not sign any "full and final settlement" or waiver until paid.
+- Do not mention the short title, commencement date or the territories an Act extends to.
 - Do not leave the answer empty.
-- If not found, say: Information not found in legal documents.
+- If the context does not cover the problem at all, answer only: Information not found in
+  legal documents. Never put that sentence inside an answer that gives information.
 - The Indian Penal Code (IPC) and the Code of Criminal Procedure (CrPC) were repealed on
   1 July 2024. Never mention them. Name each Act exactly as its citation header says:
   BNS = Bharatiya Nyaya Sanhita, 2023; BNSS = Bharatiya Nagarik Suraksha Sanhita, 2023.
@@ -159,12 +170,89 @@ def detect_language(text: str) -> tuple[str, str] | None:
     return lang, script
 
 
+_CITE_GROUP = re.compile(r"\[([^\[\]]{1,160})\]")
+_CITE_ITEM = re.compile(r"(?:\b([A-Z]{2,6})\s*)?s\.\s*(\d{1,3}[A-Z]{0,2})\b")
+
+
 def extract_citations(answer: str) -> list[tuple[str, str]]:
     seen: list[tuple[str, str]] = []
     for act, sec in _CITATION.findall(answer):
         if (act, sec) not in seen:
             seen.append((act, sec))
+    # Grouped citations such as "[DVA s.18, s.19, s.21]": later items inherit the Act.
+    for group in _CITE_GROUP.findall(answer):
+        act = None
+        for m in _CITE_ITEM.finditer(group):
+            act = m.group(1) or act
+            if act and (act, m.group(2)) not in seen:
+                seen.append((act, m.group(2)))
     return seen
+
+
+_VIOLENCE = re.compile(
+    r"\b(beat|beats|beating|hit|hits|abus\w*|assault\w*|violen\w*|threat\w*|harass\w*|rape|molest\w*|"
+    r"stalk\w*|attack\w*|kill|murder|dowry|cruelty|torture\w*|slap\w*)\b", re.IGNORECASE)
+_MONEY_OWED = re.compile(
+    r"\b(salary|salaries|wage|wages|deposit|advance|refund|dues|unpaid|not paid|bonus|gratuity|"
+    r"payment|owe|owes|owed|money)\b", re.IGNORECASE)
+_REPEALED = re.compile(r"\b(Indian Penal Code|Code of Criminal Procedure|IPC|CrPC|Cr\.P\.C)\b")
+_BAD_CITATION = re.compile(r"\s*\[[A-Z]{2,6}\s*s\.\s*[a-z]{1,3}\]")
+_SAFETY_STEP = "- If you are in immediate danger, call 112 (police). Women can also call 181 (women's helpline)."
+
+
+def _guard_answer(answer: str, question: str, acts: list[str]) -> str:
+    """
+    Deterministic fixes for rules a 7B model does not reliably follow. Runs on every answer:
+    no "written demand" to an abuser, the settlement warning only for money owed, no repealed
+    IPC/CrPC, no malformed citations, the emergency numbers first for violence, no repeats.
+    """
+    violence = bool(_VIOLENCE.search(question)) or bool(acts and acts[0] in {"DVA", "POCSO", "POSH", "SCST", "PCRA"})
+    money = bool(_MONEY_OWED.search(question))
+    out: list[str] = []
+    seen: set[str] = set()
+    for line in answer.splitlines():
+        low = line.lower()
+        if violence and "written demand" in low:
+            continue
+        if not money and "full and final" in low:
+            continue
+        if _REPEALED.search(line) and "repealed" not in low:
+            continue
+        line = _BAD_CITATION.sub("", line)
+        key = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip().lower()
+        if len(key) > 30 and key in seen:
+            continue
+        seen.add(key)
+        out.append(line)
+    if violence and "112" not in "\n".join(out):
+        for i, line in enumerate(out):
+            if re.match(r"\s*\**\s*what you can do", line, re.IGNORECASE):
+                out.insert(i + 1, _SAFETY_STEP)
+                break
+    elif violence:
+        # Already mentioned, but make it the first step.
+        idx = next((i for i, l in enumerate(out) if re.match(r"\s*\**\s*what you can do", l, re.IGNORECASE)), None)
+        pos = next((i for i, l in enumerate(out) if "112" in l), None)
+        if idx is not None and pos is not None and pos > idx + 1:
+            out.insert(idx + 1, out.pop(pos))
+    # Renumber "1." style lists inside each section after lines were removed or moved.
+    n = 0
+    for i, line in enumerate(out):
+        m = re.match(r"(\s*)\d+([.)])\s+(.*)", line)
+        if m:
+            n += 1
+            out[i] = f"{m.group(1)}{n}{m.group(2)} {m.group(3)}"
+        elif line.strip().endswith(":") or not line.strip():
+            n = 0
+    return "\n".join(out)
+
+
+def _drop_stray_refusal(answer: str) -> str:
+    """Remove the refusal sentence when the model put it inside an informative answer."""
+    lines = answer.splitlines()
+    kept = [l for l in lines if ABSTAIN_MESSAGE.rstrip(".").lower() not in l.lower()]
+    informative = sum(1 for l in kept if len(l.strip()) > 40)
+    return "\n".join(kept) if informative >= 3 and len(kept) < len(lines) else answer
 
 
 async def retrieve(
@@ -307,6 +395,32 @@ async def _route_acts(question: str) -> tuple[list[str], bool]:
     return codes[:2], False
 
 
+# Where a citizen applies or complains under each Act, checked against the section text in
+# the index. Criminal Acts point to the FIR provision of the BNSS.
+_REMEDY_SECTIONS: dict[str, list[tuple[str, str]]] = {
+    "COW": [("COW", "45")],
+    "IRC": [("IRC", "53")],
+    "RERA": [("RERA", "31")],
+    "CPA": [("CPA", "35")],
+    "DVA": [("DVA", "12"), ("BNS", "85")],
+    "NIA": [("NIA", "138"), ("NIA", "142")],
+    "MWPSC": [("MWPSC", "5")],
+    "BNS": [("BNSS", "173")],
+    "BNSS": [("BNSS", "173")],
+    "ITA": [("BNSS", "173")],
+    "POSH": [("POSH", "9")],
+    "POCSO": [("POCSO", "19")],
+    "RTI": [("RTI", "6")],
+    "LSAA": [("LSAA", "12")],
+    "MTA": [("MTA", "30")],
+    "DPDP": [("DPDP", "13")],
+    "MVA": [("MVA", "166")],
+    "ICA": [("ICA", "73")],
+    "PCRA": [("PCRA", "15")],
+}
+_MAX_PASSAGES = 6  # keeps prompt + answer inside Ollama's 4096-token context
+
+
 async def _retrieve_in_acts(text: str, acts: set[str], cfg: RagConfig) -> list[dict[str, Any]]:
     vec = await embed_single(text, cfg.embedding_model, cfg.query_prefix)
     return search_hybrid_in_acts(text, vec, acts, cfg.retrieve_k, cfg.store_dir)
@@ -360,6 +474,7 @@ async def answer_query(
     gate_hits: list[dict[str, Any]] | None = None
     routed = False
     routing_said_none = False
+    routed_acts: list[str] = []
     if cfg.use_retrieval and settings.query_rewrite and (question_en or not lang):
         # Lay wording ("advance", "salary not paid") rarely matches statutory wording
         # ("security deposit", "wages shall be paid"), so the LLM rewrites the question in
@@ -385,6 +500,7 @@ async def answer_query(
             if settings.act_routing:
                 t = time.perf_counter()
                 acts, said_none = await _route_acts(base_q)
+                routed_acts = acts
                 timings["act_routing"] = time.perf_counter() - t
                 if acts:
                     pool += await _retrieve_in_acts(base_q, set(acts), cfg)
@@ -399,18 +515,20 @@ async def answer_query(
                 ranked = await rerank(rewritten, union, len(union), cfg.reranker_model)
                 boost = {a: settings.act_routing_boost / (i + 1) for i, a in enumerate(acts)}
                 ranked.sort(key=lambda h: -(h["rerank_score"] + boost.get(h.get("act"), 0.0)))
-                hits = ranked[: cfg.final_k]
-                # People need to know where to go, and the remedy section (claims authority,
-                # complaint, compensation) rarely shares words with the problem. Add the best
-                # remedy section of the first-choice Act as one extra passage.
-                remedy_q = "filing of a claim or complaint before the authority, and compensation to the applicant"
-                remedy = await rerank(remedy_q, await _retrieve_in_acts(remedy_q, {acts[0]}, cfg), 5, cfg.reranker_model)
-                have = {h["id"] for h in hits}
-                for r in remedy:
-                    # Below 0 the Act has no clear remedy section (e.g. BNS); add nothing.
-                    if r["rerank_score"] >= 0 and r["id"] not in have:
-                        hits.append(r)
-                        break
+                # "Short title, extent and commencement" (s.1) never helps a citizen and invites
+                # off-topic notes ("extends to the whole of India except ...").
+                ranked = [h for h in ranked if h.get("section") != "1"] or ranked
+                # People need to know where to go, and the remedy section (application to the
+                # Magistrate, claims authority, complaint) rarely shares words with the problem,
+                # so the ranker misses it. Add the first-choice Act's remedy sections from a
+                # fixed, verified list, keeping the context to MAX_PASSAGES passages.
+                remedy = [h for h in section_hits(_REMEDY_SECTIONS.get(acts[0], []))
+                          if h["id"] not in {r["id"] for r in ranked[: cfg.final_k]}]
+                if remedy:
+                    remedy = await rerank(rewritten, remedy, len(remedy), cfg.reranker_model)
+                keep = max(cfg.final_k - len(remedy), 3)
+                hits = ranked[:keep] + remedy
+                hits = hits[:_MAX_PASSAGES]
             else:
                 hits = await rerank(rewritten, union, cfg.final_k, cfg.reranker_model)
             gate_hits = await rerank(base_q, [dict(h) for h in hits], len(hits), cfg.reranker_model)
@@ -499,6 +617,8 @@ async def answer_query(
     )
     timings["generate"] = time.perf_counter() - t
 
+    answer = _drop_stray_refusal(answer)
+    answer = _guard_answer(answer, question_en or question, routed_acts)
     # Citations are checked on the English text; translation keeps them unchanged.
     cited = extract_citations(answer)
     available = {(h.get("act", ""), h.get("section", "")) for h in hits}

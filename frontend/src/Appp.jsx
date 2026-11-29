@@ -171,7 +171,7 @@ export default function App() {
 
         <div className={`min-h-screen bg-slate-50 font-sans text-slate-800 flex flex-col ${currentView === 'home' || isSplashExiting ? 'h-screen overflow-hidden' : ''}`}>
 
-          <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+          <nav className="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -259,7 +259,19 @@ export default function App() {
 
 
 
-          <main key={currentView} className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-page-in w-full flex-1 flex flex-col ${currentView === 'home' || isSplashExiting ? '' : 'py-8 md:py-12'}`}>
+          {currentView === 'report' && (
+
+            <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+
+              <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/supreme-court-bg.webp')", filter: 'brightness(0.55) saturate(0.8)' }} />
+
+              <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(15,23,42,0.78) 0%, rgba(23,37,84,0.62) 45%, rgba(15,23,42,0.85) 100%)' }} />
+
+            </div>
+
+          )}
+
+          <main key={currentView} className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-page-in w-full flex-1 flex flex-col ${currentView === 'home' || isSplashExiting ? '' : 'py-8 md:py-12'}`}>
 
             {(currentView === 'home' || isSplashExiting) && <HomeView onNavigate={navigateTo} />}
 
@@ -958,17 +970,17 @@ function ReportView({ onNavigate, isDemo }) {
 
         <div className="inline-block relative w-20 h-20 mb-8">
 
-          <div className="absolute inset-0 border-4 border-slate-200 rounded-full" />
+          <div className="absolute inset-0 border-4 border-white/25 rounded-full" />
 
-          <div className="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent animate-spin" />
+          <div className="absolute inset-0 border-4 border-blue-300 rounded-full border-t-transparent animate-spin" />
 
-          <Search className="absolute inset-0 m-auto text-blue-600 w-8 h-8" />
+          <Search className="absolute inset-0 m-auto text-blue-200 w-8 h-8" />
 
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">Analyzing Situation...</h2>
+        <h2 className="text-2xl font-bold text-white mb-2 drop-shadow">Analyzing Situation...</h2>
 
-        <p className="text-slate-500">Cross-referencing legal domains and available legal sources.</p>
+        <p className="text-slate-300">Cross-referencing legal domains and available legal sources.</p>
 
       </div>
 
@@ -1146,7 +1158,7 @@ function ReportView({ onNavigate, isDemo }) {
 
         <div className="mb-8">
 
-          <button onClick={() => { setStatus('idle'); setResult(null); setSituation(''); if (isDemo) onNavigate('report'); }} className="text-blue-600 hover:text-blue-800 flex items-center font-medium transition-colors cursor-pointer">
+          <button onClick={() => { setStatus('idle'); setResult(null); setSituation(''); if (isDemo) onNavigate('report'); }} className="text-blue-200 hover:text-white flex items-center font-medium transition-colors cursor-pointer">
 
             <ChevronRight className="w-5 h-5 mr-1 rotate-180" /> Back to input
 
@@ -1237,6 +1249,18 @@ function ReportView({ onNavigate, isDemo }) {
               </p>
 
             </div>
+
+            {citations && invalidCitations.length > 0 && (
+
+              <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-4 text-sm flex items-start">
+
+                <AlertCircle className="w-5 h-5 mr-2 mt-0.5 text-amber-600 flex-shrink-0" />
+
+                <p><span className="font-semibold">Please verify: </span>{invalidCitations.join(', ')} {invalidCitations.length === 1 ? 'was' : 'were'} cited but not found in the law sections retrieved for this answer. Check the Act text or ask a lawyer before relying on {invalidCitations.length === 1 ? 'it' : 'them'}.</p>
+
+              </div>
+
+            )}
 
 
 
@@ -1386,9 +1410,9 @@ function ReportView({ onNavigate, isDemo }) {
 
       <div className="text-center mb-10">
 
-        <h1 className="text-3xl font-bold text-slate-900 mb-4">Describe Your Situation</h1>
+        <h1 className="text-3xl font-bold text-white mb-4 drop-shadow">Describe Your Situation</h1>
 
-        <p className="text-slate-600">Enter a brief description of the issue you are facing. Use simple language.</p>
+        <p className="text-slate-200">Enter a brief description of the issue you are facing. Use simple language.</p>
 
       </div>
 
@@ -1500,7 +1524,7 @@ function ReportView({ onNavigate, isDemo }) {
 
       )}
 
-      <div className="mt-8 bg-blue-50/60 border border-blue-100 rounded-xl overflow-hidden shadow-sm transition-all duration-300">
+      <div className="mt-8 bg-blue-50 border border-blue-100 rounded-xl overflow-hidden shadow-sm transition-all duration-300">
 
         <button onClick={() => setIsTipsOpen(!isTipsOpen)} className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-blue-100/50 transition-colors cursor-pointer">
 

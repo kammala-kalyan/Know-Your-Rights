@@ -271,6 +271,23 @@ def search_hybrid(
     return sorted(fused.values(), key=lambda h: h["score"], reverse=True)[:top_k]
 
 
+def section_hits(
+    pairs: list[tuple[str, str]],
+    store_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """First chunk of each (act, section) pair, in the given order (missing ones skipped)."""
+    loaded = _load(store_dir)
+    if loaded is None or not pairs:
+        return []
+    out: list[dict[str, Any]] = []
+    for act, sec in pairs:
+        for idx, m in enumerate(loaded.meta):
+            if m.get("act") == act and m.get("section") == sec and not m.get("excluded"):
+                out.append(_hit(loaded.meta, idx, 0.0))
+                break
+    return out
+
+
 def search_hybrid_in_acts(
     query: str,
     query_vector: list[float],

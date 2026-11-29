@@ -81,12 +81,19 @@ Rules:
   [BNS s.303], copied from the headers of the context passages you used.
 - Never cite a section that is not in the context. Do not cite section numbers from memory:
   if a point has no matching context header, write it without a citation.
-- Use only the context passages that are about the user's problem; ignore the others.
+- Use only the provisions that apply to the user's facts. Do not describe sub-sections for
+  situations the user did not mention (for example dismissal or resignation when the user is
+  still employed, or discrimination when none is described).
+- Answer the user's exact facts: if a provision makes the other side's action unlawful, or
+  sets a limit, deadline, compensation or penalty that applies, say so plainly.
 - Under "What You Can Do" and "Important Notes", write short points, each on its own line
   starting with "- ".
-- Under "What You Can Do", give 2 to 4 practical steps: what evidence to keep, the complaint
-  or claim the context provides (with its citation), and that free legal aid is available
-  from the District Legal Services Authority (national helpline 15100).
+- Under "What You Can Do", give these steps in order: (1) the evidence to keep, (2) send a
+  written demand to the other side with a date to comply, (3) where to file: the authority,
+  claim or complaint the context provides, with its citation, (4) free legal aid from the
+  District Legal Services Authority (national helpline 15100).
+- If the other side owes the user money, add under "Important Notes": do not sign any
+  "full and final settlement" or waiver until you are paid in full.
 - Do not leave the answer empty.
 - If not found, say: Information not found in legal documents.
 - The Indian Penal Code (IPC) and the Code of Criminal Procedure (CrPC) were repealed on
@@ -393,6 +400,17 @@ async def answer_query(
                 boost = {a: settings.act_routing_boost / (i + 1) for i, a in enumerate(acts)}
                 ranked.sort(key=lambda h: -(h["rerank_score"] + boost.get(h.get("act"), 0.0)))
                 hits = ranked[: cfg.final_k]
+                # People need to know where to go, and the remedy section (claims authority,
+                # complaint, compensation) rarely shares words with the problem. Add the best
+                # remedy section of the first-choice Act as one extra passage.
+                remedy_q = "filing of a claim or complaint before the authority, and compensation to the applicant"
+                remedy = await rerank(remedy_q, await _retrieve_in_acts(remedy_q, {acts[0]}, cfg), 5, cfg.reranker_model)
+                have = {h["id"] for h in hits}
+                for r in remedy:
+                    # Below 0 the Act has no clear remedy section (e.g. BNS); add nothing.
+                    if r["rerank_score"] >= 0 and r["id"] not in have:
+                        hits.append(r)
+                        break
             else:
                 hits = await rerank(rewritten, union, cfg.final_k, cfg.reranker_model)
             gate_hits = await rerank(base_q, [dict(h) for h in hits], len(hits), cfg.reranker_model)

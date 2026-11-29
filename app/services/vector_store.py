@@ -85,13 +85,43 @@ def _load(store_dir: str | Path | None = None) -> _Loaded | None:
     cached = _CACHE.get(key)
     if cached and cached.stamp == stamp:
         return cached
+    meta = json.loads(_meta_path(store_dir).read_text(encoding="utf-8"))
+    if settings.exclude_bill_commentary:
+        _strip_bill_commentary(meta)
     loaded = _Loaded(
         stamp=stamp,
         index=faiss.read_index(str(_index_path(store_dir))),
-        meta=json.loads(_meta_path(store_dir).read_text(encoding="utf-8")),
+        meta=meta,
     )
     _CACHE[key] = loaded
     return loaded
+
+
+_COMMENTARY = re.compile(r"STATEMENT OF OBJECTS AND REASONS", re.IGNORECASE)
+
+
+def _strip_bill_commentary(meta: list[dict[str, Any]]) -> None:
+    """
+    Gazette PDFs append the Bill's "Statement of Objects and Reasons" and "Notes on Clauses"
+    after the last section, and the parser files that commentary under the last section
+    number (e.g. 12 chunks of "COW s.69"). It is not law, so cut each chunk at the heading
+    and mark the commentary chunks that follow it as excluded from search.
+    """
+    in_commentary: tuple[str, str] | None = None
+    dropped = 0
+    for m in meta:
+        key = (m.get("act", ""), m.get("section", ""))
+        if in_commentary is not None and key == in_commentary:
+            m["excluded"] = True
+            dropped += 1
+            continue
+        in_commentary = None
+        hit = _COMMENTARY.search(m.get("text", ""))
+        if hit and key[0]:
+            m["text"] = m["text"][: hit.start()].rstrip()
+            in_commentary = key
+    if dropped:
+        logger.info("Excluded %d Bill-commentary chunks from search", dropped)
 
 
 def _save(index: faiss.Index, meta: list[dict[str, Any]], store_dir: str | Path | None) -> None:
@@ -183,12 +213,14 @@ def search_similar(
     if q.shape[1] != loaded.index.d:
         raise ValueError(f"Expected query_vector dim {loaded.index.d}, got {q.shape[1]}")
 
-    scores, ids = loaded.index.search(q, top_k)
+    # Over-fetch so that excluded (Bill-commentary) chunks do not shrink the result.
+    k = min(loaded.index.ntotal, top_k + 64)
+    scores, ids = loaded.index.search(q, k)
     return [
         _hit(loaded.meta, idx, score)
         for score, idx in zip(scores[0].tolist(), ids[0].tolist())
-        if idx != -1
-    ]
+        if idx != -1 and not loaded.meta[idx].get("excluded")
+    ][:top_k]
 
 
 def search_bm25(
@@ -208,6 +240,9 @@ def search_bm25(
     if not tokens:
         return []
     scores = loaded.bm25.get_scores(tokens)
+    for i, m in enumerate(loaded.meta):
+        if m.get("excluded"):
+            scores[i] = 0.0
     order = np.argsort(-scores)[:top_k]
     return [_hit(loaded.meta, int(i), scores[i]) for i in order if scores[i] > 0]
 

@@ -108,6 +108,9 @@ class Settings(BaseSettings):
     # separately and preferred in the ranking (fixes lay wording such as "salary not paid").
     act_routing: bool = False
     act_routing_boost: float = 3.0
+    # Hide the Bill's "Statement of Objects and Reasons" / "Notes on Clauses" that gazette
+    # PDFs append after the last section (the parser labels it as that section).
+    exclude_bill_commentary: bool = False
     translation_cache_dir: str = ""  # empty = default Hugging Face cache
     # Python of the separate environment that runs IndicTrans2 (needs transformers 4.x)
     translation_python: str = "python"

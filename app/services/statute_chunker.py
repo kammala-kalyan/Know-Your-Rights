@@ -172,6 +172,9 @@ def _window(words: list[str]) -> list[str]:
     return out
 
 
+_BILL_COMMENTARY = re.compile(r"STATEMENT\s+OF\s+OBJECTS\s+AND\s+REASONS", re.IGNORECASE)
+
+
 def _sort_key(sec: str) -> tuple[int, str]:
     m = re.match(r"(\d+)(.*)", sec)
     return int(m.group(1)), m.group(2)
@@ -179,6 +182,14 @@ def _sort_key(sec: str) -> tuple[int, str]:
 
 def chunk_statute(text: str) -> list[SectionChunk]:
     """Return section-level chunks, or [] if the text does not look like a statute."""
+    # Gazette copies append the Bill's "Statement of Objects and Reasons" and "Notes on
+    # Clauses" after the last section. It is not law, and the section finder would file it
+    # under the last section number (e.g. "COW s.69"), so drop everything from that heading.
+    # Only the last such heading, and only in the second half: some state Acts quote an
+    # amending Act's statement near the start, before the sections.
+    marks = list(_BILL_COMMENTARY.finditer(text))
+    if marks and marks[-1].start() > len(text) // 2:
+        text = text[: marks[-1].start()]
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     sections = _find_sections(lines)
     if len(sections) < MIN_SECTIONS:

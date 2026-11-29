@@ -234,3 +234,25 @@ def search_hybrid(
             entry = fused.setdefault(hit["id"], dict(hit, score=0.0))
             entry["score"] += 1.0 / (settings.rrf_k + rank)
     return sorted(fused.values(), key=lambda h: h["score"], reverse=True)[:top_k]
+
+
+def search_hybrid_in_acts(
+    query: str,
+    query_vector: list[float],
+    acts: set[str],
+    top_k: int,
+    store_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """Hybrid search restricted to the sections of the given Acts (act routing)."""
+    loaded = _load(store_dir)
+    if loaded is None or loaded.index.ntotal == 0:
+        return []
+    n = loaded.index.ntotal
+    dense = [h for h in search_similar(query_vector, n, store_dir) if h["act"] in acts]
+    lexical = [h for h in search_bm25(query, n, store_dir) if h["act"] in acts]
+    fused: dict[int, dict[str, Any]] = {}
+    for ranking in (dense, lexical):
+        for rank, hit in enumerate(ranking, start=1):
+            entry = fused.setdefault(hit["id"], dict(hit, score=0.0))
+            entry["score"] += 1.0 / (settings.rrf_k + rank)
+    return sorted(fused.values(), key=lambda h: h["score"], reverse=True)[:top_k]

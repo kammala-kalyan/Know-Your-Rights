@@ -30,7 +30,7 @@ from app.models.schemas import QueryResponse, SourceChunk
 from app.services.embeddings import embed_single
 from app.services.llm_client import chat_complete
 from app.services.reranker import rerank
-from app.services.vector_store import search_bm25, search_hybrid, search_similar
+from app.services.vector_store import search_bm25, search_hybrid, search_hybrid_in_acts, search_similar
 
 logger = logging.getLogger(__name__)
 
@@ -224,6 +224,87 @@ def _best_score(hits: list[dict[str, Any]]) -> float:
     return float(top.get("rerank_score", top.get("score", 0.0)))
 
 
+# Casual English ("hasn't", "I'm") scores lower with the reranker than the written-out form
+# the abstention threshold was calibrated on, so expand contractions before retrieval.
+_CONTRACTIONS = [
+    (r"\bwon't\b", "will not"), (r"\bcan't\b", "cannot"), (r"\bshan't\b", "shall not"),
+    (r"\b(\w+)n't\b", r"\1 not"), (r"\bi'm\b", "I am"), (r"\b(\w+)'re\b", r"\1 are"),
+    (r"\b(\w+)'ve\b", r"\1 have"), (r"\b(\w+)'ll\b", r"\1 will"), (r"\b(\w+)'d\b", r"\1 would"),
+]
+
+
+# Act routing: the LLM picks the governing Acts from this list (code: what it covers).
+_ACTS = {
+    "BNS": "Bharatiya Nyaya Sanhita 2023 - crimes and punishments: theft, snatching, robbery, cheating, assault, murder, dowry death, cruelty, defamation, stalking",
+    "BNSS": "Bharatiya Nagarik Suraksha Sanhita 2023 - criminal procedure: FIR, arrest, bail, police investigation, complaint to magistrate",
+    "BSA": "Bharatiya Sakshya Adhiniyam 2023 - evidence in court",
+    "CONST": "Constitution of India - fundamental rights, equality, freedom, writs",
+    "COW": "Code on Wages 2019 - salary/wages not paid or delayed, minimum wages, deductions from wages, bonus, equal pay",
+    "COSS": "Code on Social Security 2020 - provident fund, ESI, gratuity, maternity benefit, compensation for workplace injury",
+    "IRC": "Industrial Relations Code 2020 - layoff, retrenchment, termination of workers, strikes, trade unions, standing orders",
+    "POSH": "Sexual Harassment of Women at Workplace Act - workplace sexual harassment, internal complaints committee",
+    "CPA": "Consumer Protection Act 2019 - defective product, deficient service, refund, consumer complaint",
+    "DPDP": "Digital Personal Data Protection Act 2023 - misuse or sharing of personal data, consent",
+    "ITA": "Information Technology Act 2000 - cyber crime, hacking, online fraud, obscene content online, identity theft",
+    "DVA": "Protection of Women from Domestic Violence Act 2005 - abuse by husband or family, protection order, right to residence",
+    "HMA": "Hindu Marriage Act 1955 - Hindu marriage, divorce, maintenance, child custody",
+    "SMA": "Special Marriage Act 1954 - inter-religion or court marriage, its divorce",
+    "HSA": "Hindu Succession Act 1956 - inheritance, share of daughters and sons in family property",
+    "ICA": "Indian Contract Act 1872 - agreements, breach of contract, compensation for breach",
+    "TPA": "Transfer of Property Act 1882 - sale, mortgage, lease, gift of property",
+    "KRA": "Karnataka Rent Act 1999 - landlord and tenant in Karnataka/Bengaluru: rent, eviction, essential supplies",
+    "MTA": "Model Tenancy Act 2021 - rent agreement, security deposit refund, eviction, landlord and tenant duties",
+    "RERA": "Real Estate (Regulation and Development) Act 2016 - builder delay in flat possession, homebuyer refund",
+    "NIA": "Negotiable Instruments Act 1881 - cheque bounce / dishonour",
+    "MVA": "Motor Vehicles Act 1988 - driving licence, traffic offences, road accident compensation, insurance",
+    "MWPSC": "Maintenance and Welfare of Parents and Senior Citizens Act 2007 - children not caring for elderly parents",
+    "POCSO": "Protection of Children from Sexual Offences Act 2012 - sexual offences against children",
+    "SCST": "Scheduled Castes and Scheduled Tribes (Prevention of Atrocities) Act - caste atrocities",
+    "PCRA": "Protection of Civil Rights Act 1955 - untouchability",
+    "RTI": "Right to Information Act 2005 - asking government offices for information",
+    "LSAA": "Legal Services Authorities Act 1987 - free legal aid, Lok Adalat",
+}
+
+_ROUTE_PROMPT = (
+    "You classify a person's legal problem under Indian law. From the list below, choose the "
+    "one or two Acts that most directly govern the problem. Reply only with their codes "
+    "separated by a comma, for example: COW, IRC. If none of the Acts covers the problem, "
+    "reply NONE.\n\nACTS:\n" + "\n".join(f"{k}: {v}" for k, v in _ACTS.items())
+)
+
+
+async def _route_acts(question: str) -> tuple[list[str], bool]:
+    """Return (Act codes in order of preference, at most two; True if the LLM said NONE)."""
+    try:
+        reply = await chat_complete(
+            [{"role": "system", "content": _ROUTE_PROMPT}, {"role": "user", "content": question}],
+            temperature=0.0, max_tokens=12)
+    except Exception as exc:  # routing only helps ranking; never block an answer
+        logger.warning("Act routing failed (%s)", exc)
+        return [], False
+    if reply.strip().upper().startswith("NONE"):
+        logger.info("Act routing: %r -> NONE", reply.strip())
+        return [], True
+    codes: list[str] = []
+    for c in re.findall(r"[A-Z]{2,6}", reply.upper()):
+        if c in _ACTS and c not in codes:
+            codes.append(c)
+    logger.info("Act routing: %r -> %s", reply.strip(), codes[:2])
+    return codes[:2], False
+
+
+async def _retrieve_in_acts(text: str, acts: set[str], cfg: RagConfig) -> list[dict[str, Any]]:
+    vec = await embed_single(text, cfg.embedding_model, cfg.query_prefix)
+    return search_hybrid_in_acts(text, vec, acts, cfg.retrieve_k, cfg.store_dir)
+
+
+def normalize_question(text: str) -> str:
+    text = text.replace("’", "'").replace("‘", "'")
+    for pattern, repl in _CONTRACTIONS:
+        text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 async def answer_query(
     question: str,
     top_k: int | None = None,
@@ -246,6 +327,8 @@ async def answer_query(
     timings: dict[str, float] = {}
 
     hits: list[dict[str, Any]] = []
+    asked = question  # shown back to the user unchanged
+    question = normalize_question(question)
     lang = detect_language(question)
     question_en: str | None = None
     if cfg.use_retrieval and lang and settings.english_pivot:
@@ -261,6 +344,8 @@ async def answer_query(
         timings["translate_question"] = time.perf_counter() - t
 
     gate_hits: list[dict[str, Any]] | None = None
+    routed = False
+    routing_said_none = False
     if cfg.use_retrieval and settings.query_rewrite and (question_en or not lang):
         # Lay wording ("advance", "salary not paid") rarely matches statutory wording
         # ("security deposit", "wages shall be paid"), so the LLM rewrites the question in
@@ -282,11 +367,34 @@ async def answer_query(
             if question_en:
                 pool += await retrieve(question, cand_cfg, {})
             pool += await retrieve(rewritten, cand_cfg, {})
+            acts: list[str] = []
+            if settings.act_routing:
+                t = time.perf_counter()
+                acts, said_none = await _route_acts(base_q)
+                timings["act_routing"] = time.perf_counter() - t
+                if acts:
+                    pool += await _retrieve_in_acts(base_q, set(acts), cfg)
+                    pool += await _retrieve_in_acts(rewritten, set(acts), cfg)
             union = list({h["id"]: h for h in pool}.values())
             t = time.perf_counter()
-            hits = await rerank(rewritten, union, cfg.final_k, cfg.reranker_model)
+            if acts:
+                # Rank everything, then prefer sections of the routed Acts: the small reranker
+                # matches surface words, so "salary for two months" otherwise ranks injury
+                # compensation formulas above "wages shall be paid by the seventh day".
+                # The first-choice Act gets the full boost, the second half of it.
+                ranked = await rerank(rewritten, union, len(union), cfg.reranker_model)
+                boost = {a: settings.act_routing_boost / (i + 1) for i, a in enumerate(acts)}
+                ranked.sort(key=lambda h: -(h["rerank_score"] + boost.get(h.get("act"), 0.0)))
+                hits = ranked[: cfg.final_k]
+            else:
+                hits = await rerank(rewritten, union, cfg.final_k, cfg.reranker_model)
             gate_hits = await rerank(base_q, [dict(h) for h in hits], len(hits), cfg.reranker_model)
             timings["rerank"] = time.perf_counter() - t
+            if acts:
+                timings["routed_acts"] = len(acts)
+                routed = True
+            elif settings.act_routing and said_none:
+                routing_said_none = True
 
     if cfg.use_retrieval and gate_hits is None:
         if question_en:
@@ -304,8 +412,15 @@ async def answer_query(
 
     if cfg.use_retrieval:
         threshold = cfg.abstain_threshold
+        # Calibrated gate: the plain question's best score (as evaluated in the paper).
         below = threshold is not None and _best_score(gate_hits if gate_hits is not None else hits) < threshold
-        if not below and settings.relevance_check and hits:
+        if routed:
+            # The LLM named a governing Act from the corpus: that judgement replaces both the
+            # score cutoff (lay wording under-scores) and the relevance check.
+            below = False
+        elif routing_said_none:
+            below = True
+        if not below and not routed and settings.relevance_check and hits:
             # A section can mention the question's words without being about it (the Code on
             # Wages mentions "income-tax" when computing bonus), so the LLM confirms relevance.
             t = time.perf_counter()
@@ -314,7 +429,7 @@ async def answer_query(
         if below:
             localized = _abstain_messages().get(lang[0]) if lang else None
             return QueryResponse(
-                question=question,
+                question=asked,
                 question_english=question_en,
                 answer=localized or ABSTAIN_MESSAGE,
                 answer_original=ABSTAIN_MESSAGE if localized else None,
@@ -378,7 +493,7 @@ async def answer_query(
         timings["translate"] = time.perf_counter() - t
 
     return QueryResponse(
-        question=question,
+        question=asked,
         question_english=question_en,
         answer=answer,
         answer_original=answer_original,

@@ -1,0 +1,60 @@
+﻿KNOW YOUR RIGHTS — COLLEGE REPORT DETAILS
+
+Please fill in the answers below. If a detail is not required or is not yet known, write “Not applicable” or “To be confirmed.”
+
+1. FINAL PROJECT TITLE
+   Answer: An OCR-Integrated Multilingual
+Retrieval-Augmented Generation System for
+Situational Legal Awareness and Accessible Legal
+Information
+
+2. FINAL AUTHOR LIST (in the exact submission order)
+   Author 1 full name: Kammala Kalyan
+   USN: ENG23DS0063
+   Author 2 full name: Kondasani Sarayu
+   USN: ENG23DS0066
+   Author 3 full name: Bhumika Damodar Moger
+   USN: ENG23DS0006
+   Add or remove author entries as needed.
+
+3. ACADEMIC YEAR TO PRINT ON THE REPORT
+   Answer: 2026-2027
+
+4. PROJECT GUIDE
+   Full name: Dr. U. Pavan Kumar
+   Designation: Associate Professor
+   Department/institution wording to print, if required: Department Of Computer Science & Engineering (Data Science)
+   Institution name: Dayananda Sagar University, Bengaluru, Karnataka, India.
+   College : School Of Engineering
+
+5. OTHER REQUIRED COLLEGE OFFICIALS
+   Project coordinator (name/designation), if required:  Dr. Monish L / Assistant Professor
+   Department chairperson/HOD (name/designation), if required: Dr. Ramesh S
+   Dean, if required: Dr. Udaya Kumar Reddy K. R.
+
+6. ACKNOWLEDGEMENT
+   Use exact wording from reference temoplate but change names of people according to names given in this file.
+
+7. CHAPTER 6 — RESULTS SCOPE
+   Choose one:
+   [ yes ] Use the committed research evaluation results and describe their evaluation setup and limitations.
+   [ ] Include implementation evidence only; do not report the research evaluation results.
+   [ ] Other (please specify):
+   Confirm whether the research paper in research/paper/main.pdf is an appropriate source for this college report: Yes / No
+   Additional instructions about results or evaluation:
+
+8. FIGURES AND SCREENSHOTS
+   Attach or identify genuine screenshots from the running application that may be used:
+   - Landing: @D:\Head\Minor Project\KnowYourRights\Images\Landing.png
+   - home screen:D:\Head\Minor Project\KnowYourRights\Images\home.png
+   - Situation input screen:D:\Head\Minor Project\KnowYourRights\research\paper\figs\ui_abstain_kn.png
+   - Example answer/results screen: D:\Head\Minor Project\KnowYourRights\research\paper\figs\ui_answer_kn.png
+   - Help/resources screen, if desired:D:\Head\Minor Project\KnowYourRights\Images\Help.png
+   Other project images or diagrams you want included:
+   May I create architecture/workflow diagrams directly from the repository implementation? Yes
+   Figure captions or college-specific requirements: Figure Captions also
+
+9. REPORT TITLE / TEMPLATE QUESTIONS
+   Does the college require the template’s nine-chapter order and front matter exactly as shown? Yes 
+   Any required page limit, citation style, binding, or additional sections not evident in the supplied template: None
+   Other instructions: write latex code and keep al;l details and compiling in one folder itself. dont write additional info other than the D:\Head\Minor Project\KnowYourRights\Submission Documents file.

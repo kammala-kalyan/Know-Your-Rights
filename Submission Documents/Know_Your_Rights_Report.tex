@@ -1,0 +1,575 @@
+\documentclass[12pt,oneside,a4paper]{report}
+
+% College-report layout follows the supplied reference document.
+\usepackage[paperwidth=8.2778in,paperheight=11.6944in,top=0.4444in,right=0.7in,bottom=0.7083in,left=1.05in,footskip=0.546in]{geometry}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{cite}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,pdftitle={An OCR-Integrated Multilingual Retrieval-Augmented Generation System for Situational Legal Awareness and Accessible Legal Information},pdfauthor={Kammala Kalyan, Kondasani Sarayu, Bhumika Damodar Moger}}
+\graphicspath{{./}}
+\definecolor{uniblue}{HTML}{17365D}
+\definecolor{deptgray}{HTML}{202020}
+\definecolor{titlegray}{HTML}{17365D}
+\definecolor{degreered}{HTML}{BF0000}
+\definecolor{certorange}{HTML}{C94E00}
+\setlength{\parindent}{0.28in}
+\setlength{\parskip}{0pt}
+\setstretch{1.15}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt}
+\titleformat{\chapter}[display]{\centering\bfseries\fontsize{16}{19}\selectfont}{CHAPTER \thechapter}{6pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-14pt}{18pt}
+\titleformat{\section}{\bfseries\fontsize{14}{17}\selectfont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12}{14}\selectfont}{\thesubsection}{0.6em}{}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\bibname}{REFERENCES}
+\pagestyle{plain}
+
+% Inset frame used consistently on every report page.
+\newcommand{\referencepageframe}{%
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[gray!65,line width=0.45pt]
+    ([xshift=0.85in,yshift=-0.28in]current page.north west)
+    rectangle
+    ([xshift=-0.28in,yshift=0.28in]current page.south east);
+\end{tikzpicture}%
+}
+\AddToHook{shipout/background}{\referencepageframe}
+
+\begin{document}
+
+% ----------------------------- Cover page -----------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.1in}
+
+\includegraphics[width=2.62in,height=1.14in,keepaspectratio]{dsu_logo.png}
+\hspace{0.9in}
+\includegraphics[width=2.62in,height=1.14in,keepaspectratio]{soe_logo.png}\\[8pt]
+\vspace*{0.2in}
+{\bfseries\fontsize{20}{23}\selectfont\color{uniblue} DAYANANDA SAGAR UNIVERSITY}\\[2pt]
+{\bfseries\fontsize{15}{18}\selectfont\color{uniblue} SCHOOL OF ENGINEERING}\\[7pt]
+{\fontsize{11}{14}\selectfont Devarakaggalahalli, Harohalli, Kanakapura Road, Dt. Bangalore South, Karnataka - 562112}\\[14pt]
+{\bfseries\fontsize{13}{16}\selectfont DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING}\\[2pt]
+{\bfseries\fontsize{13}{16}\selectfont (DATA SCIENCE)}\\[15pt]
+{\bfseries\fontsize{13}{16}\selectfont CAPSTONE PROJECT REPORT}\\[5pt]
+{\fontsize{12}{14}\selectfont ON}\\[6pt]
+
+{\bfseries\fontsize{15}{18}\selectfont\color{titlegray} An OCR-Integrated Multilingual Retrieval-Augmented \\Generation System for Situational Legal Awareness \\and Accessible Legal Information\par}
+
+\vspace{7pt}
+{\fontsize{12}{15}\selectfont 2026--2027}\\[12pt]
+
+{\bfseries\fontsize{13}{16}\selectfont\color{degreered} BACHELOR OF TECHNOLOGY \\IN}\\[2pt]
+{\bfseries\fontsize{13}{16}\selectfont\color{degreered} COMPUTER SCIENCE \& ENGINEERING (DATA SCIENCE)}\\[13pt]
+
+{\bfseries\fontsize{12}{15}\selectfont SUBMITTED BY}\\[5pt]
+
+\begin{tabular}{ll}
+{\bfseries Kammala Kalyan} & {\bfseries ENG23DS0063}\\
+{\bfseries Kondasani Sarayu} & {\bfseries ENG23DS0066}\\
+{\bfseries Bhumika Damodar Moger} & {\bfseries ENG23DS0006}
+\end{tabular}\\[11pt]
+
+{\bfseries\fontsize{12}{15}\selectfont\color{uniblue} UNDER THE SUPERVISION OF}\\[4pt]
+{\bfseries Dr. U. Pavan Kumar\\ Associate Professor}\\[1pt]
+Department of Computer Science and Engineering (Data Science)\\
+School of Engineering\\
+Dayananda Sagar University, Bengaluru
+
+\vfill
+{\bfseries Academic Year: 2026--2027}\\[0.46in]
+
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ----------------------------- Certificate -----------------------------
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{CERTIFICATE}
+
+\begin{center}
+{\bfseries\fontsize{16}{19}\selectfont\color{uniblue} DAYANANDA SAGAR UNIVERSITY}\\[2pt]
+{\bfseries\fontsize{14}{17}\selectfont\color{uniblue} SCHOOL OF ENGINEERING}\\[4pt]
+{\fontsize{10}{12}\selectfont Devarakaggalahalli, Harohalli, Kanakapura Road, Dt. Bangalore South, Karnataka - 562112}\\[8pt]
+{\bfseries\fontsize{12}{14}\selectfont DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING (DATA SCIENCE)}\\[12pt]
+\includegraphics[width=1in,height=1in,keepaspectratio]{college_logo.png}\\[10pt]
+{\bfseries\fontsize{18}{21}\selectfont\color{certorange} CERTIFICATE}
+\end{center}
+
+\vspace{8pt}
+
+\begingroup
+\setstretch{1.3}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\emergencystretch}{3em}
+\noindent This is to certify that the Capstone Project Report entitled \textbf{``An OCR-Integrated Multilingual Retrieval-Augmented Generation System for Situational Legal Awareness and Accessible Legal Information''} is a record of the work carried out at Dayananda Sagar University, Bengaluru, by Kammala Kalyan (ENG23DS0063), Kondasani Sarayu (ENG23DS0066), and Bhumika Damodar Moger (ENG23DS0006), bonafide students of the Seventh Semester, Bachelor of Technology in Computer Science and Engineering (Data Science), during the academic year 2026--2027. The work is submitted in partial fulfilment of the requirements for the award of the Bachelor of Technology degree.\par
+
+\vspace{8pt}
+The project report has been approved as it satisfies the academic requirements in respect of the project work for the said degree.\par
+\endgroup
+
+\vfill
+
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\fontsize{11}{13.5}\selectfont
+\newcolumntype{C}{>{\centering\arraybackslash}p{\dimexpr0.3333\textwidth-2\tabcolsep-1pt\relax}}
+\noindent\begin{tabular}{|C|C|C|}
+\hline
+\textbf{Dr. U. Pavan Kumar} & \textbf{Dr. Ramesh S} & \textbf{Dr. Udaya Kumar Reddy K. R.}\\
+\hline
+\begin{tabular}[t]{@{}c@{}}Associate Professor\\ Dept. of CSE (Data Science)\\ School of Engineering\\ Dayananda Sagar University\\ Bengaluru\end{tabular}
+&
+\begin{tabular}[t]{@{}c@{}}Professor and Chairperson\\ Dept. of CSE (Data Science)\\ School of Engineering\\ Dayananda Sagar University\\ Bengaluru\end{tabular}
+&
+\begin{tabular}[t]{@{}c@{}}Dean\\ School of Engineering\\ Dayananda Sagar University\\ Bengaluru\end{tabular}\\
+\hline
+\rule{0pt}{0.85in}\newline Signature with Date & \rule{0pt}{0.85in}\newline Signature with Date & \rule{0pt}{0.85in}\newline Signature with Date\\
+\hline
+\end{tabular}
+\endgroup
+
+\vfill
+
+\noindent\begin{tabular}{@{}>{\centering\arraybackslash}p{0.5\textwidth}@{}>{\centering\arraybackslash}p{0.5\textwidth}@{}}
+\textbf{Name of the Examiner} & \textbf{Signature of the Examiner}\\[0.5in]
+\rule{2.3in}{0.4pt} & \rule{2.3in}{0.4pt}
+\end{tabular}
+
+\vspace{0.15in}
+
+\clearpage
+% ----------------------------- Declaration -----------------------------
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{DECLARATION}
+\vspace*{0.3in}
+\begin{center}
+{\bfseries\fontsize{18}{21}\selectfont DECLARATION}
+\end{center}
+
+\vspace{14pt}
+
+\begingroup
+\setstretch{1.5}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\emergencystretch}{3em}
+\noindent We, Kammala Kalyan (ENG23DS0063), Kondasani Sarayu (ENG23DS0066), and Bhumika Damodar Moger (ENG23DS0006), students of the Seventh Semester, Bachelor of Technology in Computer Science and Engineering (Data Science), School of Engineering, Dayananda Sagar University, Bengaluru, hereby declare that the Capstone Project titled \textbf{``An OCR-Integrated Multilingual Retrieval-Augmented Generation System for Situational Legal Awareness and Accessible Legal Information''} has been carried out by us and is submitted in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering (Data Science) during the academic year 2026--2027.\par
+
+\vspace{10pt}
+We further declare that the work presented in this report is original and has not been submitted, in part or in full, for the award of any other degree or diploma.\par
+\endgroup
+
+\vfill
+
+\noindent\begin{minipage}[t]{0.333\textwidth}\centering Kammala Kalyan\\ ENG23DS0063\end{minipage}%
+\begin{minipage}[t]{0.333\textwidth}\centering Kondasani Sarayu\\ ENG23DS0066\end{minipage}%
+\begin{minipage}[t]{0.333\textwidth}\centering Bhumika Damodar Moger\\ ENG23DS0006\end{minipage}
+
+\vspace{0.5in}
+\noindent Place: Bengaluru\hfill Date: \rule{1.8in}{0.4pt}
+
+\vspace{0.2in}
+
+\clearpage
+
+% ----------------------------- Acknowledgement -----------------------------
+\thispagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
+\vspace*{0.3in}
+\begin{center}
+{\bfseries\fontsize{18}{21}\selectfont ACKNOWLEDGEMENT}
+\end{center}
+
+\vspace{14pt}
+
+\begingroup
+\itshape
+\setstretch{1.5}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{10pt}
+It is a great pleasure for us to acknowledge the assistance and support of many individuals who have been responsible for the successful completion of this project work. First, we take this opportunity to express our sincere gratitude to the School of Engineering, Dayananda Sagar University, for providing us with the opportunity to pursue our Bachelor's degree at this institution.
+
+We would like to thank \textbf{Dr.~Udaya Kumar Reddy K.~R.}, Dean, School of Engineering, Dayananda Sagar University, for his encouragement and advice. We express our sincere thanks to \textbf{Dr.~Ramesh~S}, Department Chairperson, Computer Science and Engineering (Data Science), Dayananda Sagar University, for the academic guidance that supported this work.
+
+We would like to thank our guide, \textbf{Dr.~U.~Pavan Kumar}, Associate Professor, Department of Computer Science and Engineering (Data Science), Dayananda Sagar University, for his guidance and support throughout the project. We also thank our Project Coordinator, \textbf{Dr.~Monish~L}, Assistant Professor, and the staff members of Computer Science and Engineering (Data Science) for their support. We are grateful to our families and friends for their encouragement throughout the course of this project.
+
+We would like to thank everyone who directly or indirectly helped us in the project work.\par
+\endgroup
+
+\vfill
+
+\hfill\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\textbf{Kammala Kalyan} & ENG23DS0063\\[3pt]
+\textbf{Kondasani Sarayu} & ENG23DS0066\\[3pt]
+\textbf{Bhumika Damodar Moger} & ENG23DS0006
+\end{tabular}
+
+\vspace{0.3in}
+
+\clearpage
+\tableofcontents
+\clearpage
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
+\begin{longtable}{p{1.55in}p{4.6in}}
+\toprule
+\textbf{Abbreviation} & \textbf{Full Form}\\
+\midrule
+AI & Artificial Intelligence\\
+API & Application Programming Interface\\
+BM25 & Best Matching 25\\
+CER & Character Error Rate\\
+CPU & Central Processing Unit\\
+FAISS & Facebook AI Similarity Search\\
+LLM & Large Language Model\\
+MRR & Mean Reciprocal Rank\\
+nDCG & Normalized Discounted Cumulative Gain\\
+OCR & Optical Character Recognition\\
+PDF & Portable Document Format\\
+RAG & Retrieval-Augmented Generation\\
+RRF & Reciprocal Rank Fusion\\
+UI & User Interface\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\listoffigures
+\clearpage
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+Many people in India do not know which law applies to a situation they are facing, and legal texts are long, formal, and mostly written in English. This project develops a legal-awareness system that accepts a description of a situation in everyday language, finds the relevant provisions in Indian legal documents, and uses a large language model to produce a structured, easy-to-read explanation with section citations. The system consists of a React and Vite web interface and a FastAPI backend. Legal documents in PDF, DOCX, TXT, Markdown, and image formats are processed; scanned pages are read with IndicOCR, and the text is divided into statute sections, embedded, and stored in a FAISS vector index. At query time the system combines dense and BM25 retrieval, reranks the results with a cross-encoder, checks every citation in the answer against the retrieved sections, and declines to answer when the retrieved evidence is weak. Questions can be asked in English and in six Indian languages: Hindi, Telugu, Tamil, Kannada, Bengali, and Marathi.
+
+We evaluated retrieval, multilingual retrieval, answer generation, abstention, OCR, and response time. On 58 English test questions, section-aware chunking raised Recall@5 from 0.534 for the window-based baseline to 0.724, and the full multilingual configuration reached 0.741. On 24 translated questions per language, Recall@5 ranged from 0.583 to 0.667 across the six Indian languages. Our evaluation also shows the limits of the system: a law-student review estimated that 62\% of sampled cited statements were supported by the cited section, and OCR of low-resolution images sometimes changed section and clause numbers. The system is therefore designed as a legal-awareness aid and not as a substitute for professional legal advice.
+
+\noindent\textbf{Keywords:} legal awareness, retrieval-augmented generation, Indian law, multilingual retrieval, optical character recognition, citation checking.
+
+\clearpage
+\pagenumbering{arabic}
+
+% ============================== Chapter 1 ==============================
+\chapter{Introduction}
+\section{Background}
+Legal statutes and official documents contain detailed provisions that are difficult for a member of the public to locate and understand. A person normally describes an event in everyday language, while legal documents organize rights, duties, and procedures using formal wording and numbered sections. This project addresses this gap with a question-answering system that connects a described situation to the relevant passages of Indian legal documents.
+
+Large language models can produce fluent answers, but fluent output does not guarantee factual or legal accuracy. Studies of legal language models report invented authorities and errors even in retrieval-based legal tools \cite{dahl2024fictions,magesh2025halluc}. Retrieval-augmented generation (RAG) reduces this risk by conditioning the answer on retrieved source text \cite{lewis2020rag}. Our system combines retrieval with source display and an automatic check that compares the citations in each answer with the sections that were actually retrieved.
+
+\section{Motivation}
+The project is motivated by three practical challenges. First, legal provisions are hard to find from informal descriptions of a problem. Second, many users prefer to describe their situation in an Indian language, while the statutes are primarily available in English. Third, many legal documents exist only as scanned copies, which must be converted to text before they can be searched. These needs motivate a single workflow that processes legal documents, searches for relevant provisions, generates a structured response, and shows the sources used.
+
+\section{Objectives}
+The objectives of the project are:
+\begin{enumerate}
+\item To build a web interface where a user can describe a situation and view a structured legal-awareness response together with its sources.
+\item To develop a FastAPI backend for document ingestion, document upload, health monitoring, and question answering.
+\item To extract text from legal documents, apply OCR to scanned pages and images, and split statutes into section-level chunks.
+\item To index the chunks in a FAISS vector store and support dense, BM25, and hybrid retrieval with cross-encoder reranking.
+\item To generate structured answers with statutory citations, verify those citations against the retrieved sections, and decline questions that the documents do not cover.
+\item To support questions in six Indian languages through language detection and translation.
+\item To evaluate retrieval quality, multilingual performance, answer support, abstention, OCR accuracy, and response time.
+\end{enumerate}
+
+\section{Scope and Limitations}
+\textbf{Scope.} The system covers Indian statutory documents, including the new criminal codes, selected central Acts, and the Constitution, together with frequently-asked-question material. It accepts PDF, DOCX, TXT, Markdown, and image files, applies OCR to scanned documents, and answers situation-based questions in English, Hindi, Telugu, Tamil, Kannada, Bengali, and Marathi. Each answer is organized into the situation identified, the relevant laws, legal information, the steps the user can take, and important notes, and it lists the source sections used. The interface also provides a help-resources page and an option to export the answer as a PDF.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item The system answers only from the documents in its index; it cannot confirm that these documents are complete or reflect the latest amendments.
+\item The citation check confirms that a cited section was retrieved, but it does not prove that every statement in the answer is legally correct.
+\item OCR on low-quality images can misread section and clause numbers, so recognized text should be verified by the user.
+\item Machine translation can change the meaning of legal terms or numbers in non-English questions and answers.
+\item Response time depends on the hardware and on the language model used; with a locally run model, an answer takes over a minute.
+\item The web interface itself is in English, even though questions and answers can be in the six supported Indian languages.
+\item The system provides legal awareness only and is not a substitute for advice from a qualified lawyer.
+\end{itemize}
+
+% ============================== Chapter 2 ==============================
+\begingroup
+\titlespacing*{\chapter}{0pt}{-14pt}{8pt}
+\titlespacing*{\section}{0pt}{1.2ex plus 0.2ex minus 0.2ex}{0.8ex plus 0.1ex}
+\setlist[enumerate]{topsep=1pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+\chapter{Problem Definition}
+\section{Problem Statement}
+Given a user's natural-language description of a situation and a collection of legal documents, the system should retrieve the relevant provisions, provide an accessible explanation grounded in the retrieved text, and show the sources so that the user can check the underlying law. For scanned documents and non-English questions, OCR and translation must also be part of the processing path.
+
+The technical problem is to build this workflow while handling document extraction, legal-section boundaries, semantic and keyword search, answer generation, and uncertainty. The system must also communicate the limits of its output: a correct citation shows that the right section was found, not that the explanation is complete or legally correct.
+
+\section{Existing Challenges}
+\begin{enumerate}
+\item \textbf{Terminology mismatch:} users describe events in everyday language, whereas statutes use formal legal terms.
+\item \textbf{Document structure:} statute files contain contents pages, footnotes, amendment notes, and repeated numbering that complicate section segmentation.
+\item \textbf{Language mismatch:} questions in Indian languages must be matched against a corpus that is mostly in English; translation and multilingual retrieval introduce additional errors.
+\item \textbf{Scanned documents:} image-based pages require OCR, where an incorrect section or clause number can mislead the user.
+\item \textbf{Generation reliability:} even with good retrieval, the language model may produce unsupported or mislabeled statements.
+\item \textbf{Corpus coverage:} the system can answer only from the documents available in its index.
+\end{enumerate}
+
+\section{Project Requirements}
+The system requires a browser-based user interface, a versioned HTTP API, a document loader with OCR support, a vector index with section metadata, embedding and reranking models, a language-model client, translation support, and a structured response format. A query request contains the question and an optional number of passages to retrieve. The response contains the answer text, sources, citations, a list of citations that do not match the retrieved sections, the abstention status, language information, and timing details.
+
+\section{Constraints}
+The system was designed to run on a single laptop (Intel Core i5-12450H, 16\,GB RAM, 4\,GB RTX 3050 GPU), so compact embedding and reranking models were chosen. The evaluation used a fixed corpus and test questions prepared by the team, and the Indian-language questions were produced by machine translation and reviewed by native speakers. The OCR evaluation used rendered and simulated phone- and scanner-capture images. The system does not maintain user accounts or case records.
+\endgroup
+
+% ============================== Chapter 3 ==============================
+\begingroup
+\titlespacing*{\chapter}{0pt}{-14pt}{8pt}
+\titlespacing*{\section}{0pt}{1.2ex plus 0.2ex minus 0.2ex}{0.6ex plus 0.1ex}
+\chapter{Literature Review}
+\section{Retrieval-Augmented Generation}
+RAG combines information retrieval with text generation by supplying retrieved passages as context to a language model \cite{lewis2020rag}. This makes answers more traceable than generation from model parameters alone, but its reliability depends on retrieving the right evidence and using it faithfully. Survey work identifies retrieval quality and answer faithfulness as ongoing challenges for RAG systems \cite{fan2024ragsurvey}.
+
+\section{Reliability of Legal Language Models}
+Studies of legal language models and commercial legal research tools report hallucinated citations, incorrect legal statements, and remaining errors even when retrieval is used \cite{dahl2024fictions,magesh2025halluc}. These findings motivated our use of source display and automatic citation checks. Our check confirms that each cited act and section appears among the retrieved passages; it does not determine whether the passage fully supports the associated statement.
+
+\section{Document Units and Hybrid Search}
+Fixed-size windows can split or merge legal provisions, making retrieval less precise. Work on retrieval granularity shows that the choice of retrieval unit affects both retrieval and downstream answers \cite{chen2024densex}. Statutes provide a natural unit in their numbered sections. BM25 provides keyword-based ranking \cite{robertson2009bm25}, and reciprocal rank fusion combines several rankings without requiring their scores to be on the same scale \cite{cormack2009rrf}. Both methods are used and compared in this project.
+
+\section{Multilingual Retrieval and Translation}
+Multilingual encoders such as multilingual-E5 map text in many languages into a shared vector space \cite{wang2024me5}. IndicTrans2 provides translation models for the scheduled Indian languages \cite{gala2023indictrans2}. Our system uses translation to process non-English questions through English and to translate generated answers back into the user's language. Because translation can alter meaning or numbers, multilingual performance is evaluated separately from English performance.
+
+\section{OCR and Abstention}
+OCR errors propagate into retrieval and generated answers; benchmark studies measure how recognition errors affect RAG systems \cite{zhang2025ohrbench}. Research on abstention studies when a model should decline questions that fall outside its knowledge or evidence \cite{wen2025abstention}. Our system includes an OCR fallback for scanned documents and a score-based refusal mechanism, and its evaluation measures the trade-off between declining uncovered questions and wrongly declining answerable ones.
+
+\section{Research Gap and Project Position}
+Existing legal question-answering tools rarely combine statute-aware parsing, OCR ingestion, multilingual questions in Indian languages, citation verification, and abstention in a single system that runs on modest hardware. This project brings these components together in one workflow and evaluates each of them. It does not claim to remove the reliability problems identified in earlier work, but it makes them visible to the user through source display, citation checks, and refusals.
+\endgroup
+
+% ============================== Chapter 4 ==============================
+\chapter{Proposed Methodology}
+\section{System Overview}
+The system has an ingestion path and a query path. During ingestion, text is extracted from each document, scanned PDFs and images pass through OCR, and the text is split into chunks. The backend creates normalized embeddings and stores them with source metadata in a FAISS index. During a query, the backend detects the language, translates the question to English when needed, optionally rewrites it in statutory terms, retrieves candidate passages, reranks them, and checks whether the evidence is strong enough to answer. If it is, the language model generates a structured response. Citations in the response are checked against the retrieved act and section metadata, and the answer is translated back into the user's language when required.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize, node distance=5mm and 5mm,
+ box/.style={draw,rounded corners,align=center,text width=1.12in,minimum height=0.48in,fill=blue!5},
+ hi/.style={box,fill=orange!12}, store/.style={draw,cylinder,shape border rotate=90,aspect=0.25,align=center,minimum width=1.1in,minimum height=0.65in,fill=gray!12},
+ arr/.style={-{Latex[length=1.7mm]},thick}]
+\node[box] (docs) {Legal files\\PDF, DOCX, TXT, MD, images};
+\node[box,right=5mm of docs] (extract) {Text extraction\\PyMuPDF, python-docx};
+\node[hi,right=5mm of extract] (ocr) {IndicOCR fallback\\scans and images};
+\node[box,right=5mm of ocr] (chunk) {Chunking\\windows or statute sections};
+\node[store,right=5mm of chunk] (index) {Embeddings\\FAISS + metadata};
+\draw[arr] (docs)--(extract); \draw[arr] (extract)--(ocr); \draw[arr] (ocr)--(chunk); \draw[arr] (chunk)--(index);
+\node[box,below=19mm of docs] (question) {Situation question\\user language};
+\node[box,right=5mm of question] (language) {Language detection\\optional pivot};
+\node[hi,right=5mm of language] (retrieval) {Dense / BM25\\optional fusion};
+\node[box,right=5mm of retrieval] (rerank) {Cross-encoder\\reranking};
+\node[hi,right=5mm of rerank] (gate) {Relevance and\\abstention checks};
+\node[box,right=5mm of gate] (generate) {LLM answer, citation check, translation};
+\node[box,below=8mm of generate] (result) {Answer, sources, flags and timings};
+\draw[arr] (question)--(language); \draw[arr] (language)--(retrieval); \draw[arr] (retrieval)--(rerank); \draw[arr] (rerank)--(gate); \draw[arr] (gate)--(generate); \draw[arr] (generate)--(result);
+\draw[arr,dashed] (index.south) |- (retrieval.north);
+\end{tikzpicture}}
+\caption{System architecture showing the document ingestion and query workflows.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Document Ingestion and OCR}
+The document loader scans the data folder for supported file types. PyMuPDF extracts text from PDFs, python-docx extracts paragraphs from DOCX files, text and Markdown files are read directly, and images are passed to IndicOCR. When a PDF yields too little text, it is treated as a scanned document and sent to OCR. Documents uploaded through the API are processed by the same loader, and their chunks are added to the existing index.
+
+\section{Chunking and Indexing}
+The general chunking method splits text into overlapping word windows, preferring paragraph and sentence boundaries. The statute mode identifies section-numbering sequences, ignores false section headings in contents pages and comparison tables, and labels each chunk with its act and section. Sections longer than 500 words are split into 500-word windows with a 100-word overlap while keeping the section label.
+
+The vector store uses a FAISS inner-product index over normalized embeddings, which is equivalent to cosine-similarity ranking. A JSON metadata file stores the domain, source file, text, act code, and section number of each chunk, so no separate database server is required. BM25 scores are computed from the tokenized chunk text, and hybrid search combines dense and BM25 rankings using reciprocal rank fusion.
+
+\section{Query Processing}
+The query endpoint checks that the question is not empty and passes it to the RAG pipeline. The pipeline detects the script and language, translates the question to English when needed, optionally asks the language model to rewrite it using statutory terms, retrieves candidate chunks, and reranks them. If the reranking score is below a calibrated threshold, or a relevance check finds that none of the retrieved provisions concerns the question, the system returns a refusal instead of an answer.
+
+\section{Answer Generation and Citation Checking}
+The answer prompt asks the model for five sections: Situation Identified, Relevant Laws, Legal Information, What You Can Do, and Important Notes. It instructs the model to use only the retrieved context and to cite provisions by act and section. After generation, the system extracts all citations from the answer and compares them with the act-section pairs of the retrieved passages. Any citation that does not match is reported to the user as unverified.
+
+\section{Multilingual Processing}
+The system supports Hindi, Marathi, Bengali, Telugu, Tamil, and Kannada in addition to English. For a question in an Indian language, the question is translated to English for retrieval and generation, and the English answer is translated back using IndicTrans2, which runs as a separate worker process. During answer translation, citation strings, headings, and list markers are protected so that section numbers are not altered.
+
+% ============================== Chapter 5 ==============================
+\chapter{Description of Work}
+\section{Legal Corpus and Data Organization}
+The legal corpus is organized as files in a data folder, grouped into Acts and frequently-asked-question text. Each chunk records its source file and folder as metadata. For the evaluation, a fixed corpus of nine Acts and the Constitution of India was used, so that results could be compared fairly across configurations.
+
+\section{Document Extraction and OCR}
+PyMuPDF is used for PDF text extraction and python-docx for DOCX files; TXT and Markdown files are read directly. Images are processed with IndicOCR, and scanned PDFs fall back to OCR when the extracted text is shorter than a set threshold. The OCR output is cleaned by removing special word-boundary markers and extra whitespace.
+
+\section{Chunking and Statute Section Parsing}
+Two chunking modes were implemented. The window mode creates chunks of up to 500 words with a 100-word overlap and tries to respect paragraphs, lines, and sentence endings. The statute mode detects candidate section headings, builds consistent numbering sequences, selects the sequence that covers the body of the Act, and produces one chunk per section. If too few sections are found, the loader falls back to window chunking.
+
+\section{Embedding and FAISS Indexing}
+\begin{sloppypar}
+Embeddings are produced with Sentence Transformers and normalized before indexing. The English configuration uses the all-MiniLM-L6-v2 model, and the multilingual configuration uses multilingual-E5-small with its query and passage prefixes. The FAISS index and its metadata file are saved to disk. The index can be rebuilt from the full corpus, and uploaded documents are appended to the existing index.
+\end{sloppypar}
+
+\section{Query Processing and Language Handling}
+The query endpoint accepts a question and an optional number of results. Language detection identifies English and the six Indian languages from the script and simple language rules. When an Indian-language question is received, it is translated to English, and the language model can optionally rewrite it using statutory vocabulary. If translation or rewriting fails, the system continues with the original question.
+
+\section{Dense and Hybrid Retrieval with Reranking}
+The retrieval module supports dense vector search, BM25 search, and hybrid search, which fuses the two rankings with reciprocal rank fusion. A cross-encoder then rescores each query-passage pair; if the reranker cannot be loaded, the initial ranking is kept. The English configuration uses the ms-marco-MiniLM-L-6-v2 cross-encoder, while the full multilingual configuration (D3) uses multilingual-E5 embeddings, BM25 fusion, and the multilingual mMARCO MiniLM cross-encoder over section-level chunks.
+
+\section{Answer Generation and Citation Checks}
+The language-model client supports Groq, OpenRouter, and Ollama, so the model can run either through a cloud API or locally. In our experiments, answers were generated with Mistral 7B running locally through Ollama. The response returns the answer, sources, citations, unverified citations, abstention status, language information, and timing data. Every citation is checked against the retrieved section metadata before the answer is shown.
+
+\section{Abstention and Error Handling}
+The pipeline declines to answer when the reranking score falls below a calibrated threshold or when the relevance check rejects the retrieved provisions. If the relevance check itself fails because of a provider error, the failure is logged and the pipeline continues rather than refusing. Backend errors are returned as HTTP error responses, and the interface shows a refusal message or an error message accordingly.
+
+\section{Backend API, Frontend, and PDF Export}
+The FastAPI application provides endpoints for health status, document ingestion, file upload, and question answering. The query endpoint receives a situation description and returns the generated response, source details, citation-check results, and timing information.
+
+The frontend is a React single-page application built with Vite. It includes a landing page, a home page, a situation submission page, a results view, a help-resources page, and an about page. The results view shows the retrieved sources, the citation-check status, translation details, and a legal-awareness disclaimer, and the answer can be downloaded as a PDF using jsPDF. Screenshots of the application are shown below.
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.94\textwidth]{Landing.png}
+\caption{Landing page of the application.}
+\label{fig:landing}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.94\textwidth]{Home.png}
+\caption{Home page with navigation to situation reporting and help resources.}
+\label{fig:home}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.90\textwidth]{Kannada_Response_Overview.png}
+\caption{Response to a Kannada question showing the situation, retrieved sources, and legal information.}
+\label{fig:knresponseoverview}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.90\textwidth]{Kannada_Response_Detail.png}
+\caption{Detailed Kannada answer showing the structured response sections and statutory citations.}
+\label{fig:knresponsedetail}
+\end{figure}
+
+\begin{figure}[H]
+\centering\includegraphics[width=0.94\textwidth]{Help_Resources.png}
+\caption{Help and emergency-resources page.}
+\label{fig:help}
+\end{figure}
+
+% ============================== Chapter 6 ==============================
+\chapter{Result}
+\section{Experimental Setup}
+All experiments used a fixed corpus of nine Acts and the Constitution of India and were run on a laptop with an Intel Core i5-12450H CPU, 16\,GB RAM, and a 4\,GB RTX 3050 GPU. The test data consisted of 58 English answerable questions, a further 46 English answerable questions added later, and 24 answerable questions in each of the six Indian languages. Each question was labelled with the section that governs it. The Indian-language questions were machine translated and reviewed by native speakers.
+
+Three main configurations are reported. \textbf{A0} is the baseline system with 500-word window chunks, the MiniLM encoder, dense search, and the English reranker. \textbf{B1} replaces the windows with section-level chunks. \textbf{D3} is the full system, with section chunks, multilingual-E5 embeddings, BM25 fusion, and the multilingual reranker. Retrieval was measured with Recall@5, MRR@10, and nDCG@10.
+
+\section{English Retrieval Results}
+On the 58 English questions, the A0 baseline reached Recall@5 of 0.534, MRR@10 of 0.400, and nDCG@10 of 0.457. The section-aware B1 configuration reached 0.724, 0.571, and 0.620 respectively, and the full D3 configuration reached 0.741, 0.610, and 0.651. On the combined set of 104 questions, every section-based configuration achieved Recall@5 between 0.702 and 0.750 and exceeded the A0 baseline; however, the relative ranking among the section-based configurations was not consistent on the 46 later questions.
+
+\begin{table}[H]
+\centering
+\caption{English retrieval results on 58 test questions}
+\label{tab:englishresults}
+\begin{tabular}{lccc}
+\toprule
+Configuration & Recall@5 & MRR@10 & nDCG@10\\
+\midrule
+A0 baseline & 0.534 & 0.400 & 0.457\\
+B1 section-aware & 0.724 & 0.571 & 0.620\\
+D3 full & 0.741 & 0.610 & 0.651\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Multilingual Retrieval Results}
+For the 24 answerable questions per language, D3 reached Recall@5 of 0.667 for Hindi, Telugu, and Tamil; 0.625 for Kannada; and 0.583 for Bengali and Marathi. The English-only A0 baseline retrieved no correct section for any of the six languages. Because each language has only 24 questions, the differences between languages are not statistically significant.
+
+\begin{table}[H]
+\centering
+\caption{D3 Recall@5 by question language (24 answerable questions per language)}
+\label{tab:multilingualresults}
+\begin{tabular}{lcccccc}
+\toprule
+Language & Hindi & Telugu & Tamil & Kannada & Bengali & Marathi\\
+\midrule
+Recall@5 & 0.667 & 0.667 & 0.667 & 0.625 & 0.583 & 0.583\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Generation and Citation Checks}
+We generated 85 RAG answers for the answerable English test questions using the D3 configuration. In 67\% of the answers the correct section was cited, and 95\% of all citations referred to a section present in the retrieved context. These figures measure citation behaviour, not full answer correctness. A law student reviewed a sample of 52 cited statements; from this sample we estimate that 62\% of cited statements are supported by the cited section and 69\% are legally correct.
+
+\section{Abstention Results}
+We compared several threshold and calibration strategies for deciding when to refuse. With cross-validation, the D3 reranker score gave a balanced accuracy of 0.69 with a simple threshold and 0.73 with a logistic gate using three score features. The B2 configuration (section chunks with hybrid search and the English reranker) reached 0.79, and scoring with the English reranker reached 0.83. The results show a clear trade-off: settings that decline more out-of-scope questions also wrongly refuse more answerable ones, and a threshold calibrated on English questions did not transfer equally to all languages.
+
+\section{OCR Results}
+OCR was tested on question images and on statute pages rendered from PDFs under clean, scan-like, and photo-like conditions. On low-resolution photo-like statute pages, the character error rate was 18.6\%, and 3 of 12 pages would have been indexed under an incorrect section heading. On a separate set of 48 images simulating phone and scanner capture at 200\,dpi, section headings were read correctly, but clause numbers were altered on 7 pages. These results show that OCR output, especially section and clause numbers, should be verified before it is relied upon.
+
+\section{Latency Results}
+With the D3 configuration, the median time was about 0.032 seconds for embedding the question, 0.017 seconds for searching the index, and 2.93 seconds for reranking. With answer generation by the locally run Mistral 7B model, the median end-to-end time was about 77.4 seconds. These times exclude model loading and will differ on other hardware or with a cloud language-model provider.
+
+\section{Result Summary}
+Section-aware parsing gave the largest and most consistent improvement in English retrieval over the window-based baseline. The multilingual encoder and reranker made retrieval possible for questions in all six Indian languages, where the English-only baseline failed completely. Hybrid fusion did not give a measurable gain in every configuration. Generated answers, abstention, and OCR still carry meaningful error risks, which is why the system shows its sources, flags unverified citations, and presents itself as a legal-awareness aid.
+
+% ============================== Chapter 7 ==============================
+\chapter{Future Enhancement}
+The following extensions are planned for future work:
+\begin{enumerate}
+\item \textbf{Localized interface:} provide the complete user interface in all supported Indian languages, not only the questions and answers.
+\item \textbf{Upload in the interface:} add a document-upload option to the web interface, with extraction status and OCR warnings shown to the user.
+\item \textbf{Corpus updates:} record the version, update date, and source of each legal document so that users can see whether a provision is current, and add new Acts and amendments regularly.
+\item \textbf{Answer verification:} extend the expert review of answers and citations, using multiple reviewers and measuring their agreement.
+\item \textbf{Better abstention:} calibrate refusal thresholds separately for each language and measure both wrong refusals and missed refusals.
+\item \textbf{Real-world testing:} evaluate OCR on photographs of real paper documents and the system on questions written directly by native speakers.
+\item \textbf{Privacy and deployment:} document how user questions and uploaded files are handled for each language-model provider, and add access controls for a public deployment.
+\end{enumerate}
+
+% ============================== Chapter 8 ==============================
+\chapter{Conclusion}
+This project developed an OCR-integrated multilingual retrieval-augmented generation system that helps people understand which Indian laws apply to their situation. The system processes legal documents, applies OCR to scanned pages, divides statutes into sections, builds a FAISS vector index, retrieves and reranks relevant provisions, and generates structured answers with verified citations. It supports questions in English and six Indian languages, declines questions that its documents do not cover, and provides a web interface with help resources and PDF export.
+
+Our evaluation showed that section-aware parsing raised English Recall@5 from 0.534 to 0.724, and that the multilingual configuration enabled retrieval in all six Indian languages. The evaluation also identified the remaining challenges: not every cited statement is fully supported, refusal thresholds involve a trade-off, and OCR can alter section and clause numbers. The system is therefore best used as a legal-awareness tool whose answers are checked against the displayed sources, and not as a replacement for professional legal advice.
+
+
+% ============================== Chapter 9 ==============================
+\chapter{References}
+% The report chapter provides the heading and TOC entry; suppress the
+% bibliography environment's duplicate starred chapter heading.
+\begingroup
+\makeatletter
+\let\reportchapter\chapter
+\def\chapter{\@ifstar{\@gobble}{\reportchapter}}
+\makeatother
+\begin{thebibliography}{99}
+\bibitem{dahl2024fictions} M. Dahl, V. Magesh, M. Suzgun, and D. E. Ho, ``Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models,'' \textit{Journal of Legal Analysis}, vol. 16, no. 1, pp. 64--93, 2024.
+\bibitem{magesh2025halluc} V. Magesh et al., ``Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools,'' \textit{Journal of Empirical Legal Studies}, vol. 22, no. 2, pp. 216--242, 2025.
+\bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \textit{Advances in Neural Information Processing Systems}, vol. 33, pp. 9459--9474, 2020.
+\bibitem{fan2024ragsurvey} W. Fan et al., ``A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models,'' in \textit{Proceedings of the 30th ACM SIGKDD Conference}, pp. 6491--6501, 2024.
+\bibitem{chen2024densex} T. Chen et al., ``Dense X Retrieval: What Retrieval Granularity Should We Use?'' in \textit{Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pp. 15159--15177, 2024.
+\bibitem{robertson2009bm25} S. Robertson and H. Zaragoza, ``The Probabilistic Relevance Framework: BM25 and Beyond,'' \textit{Foundations and Trends in Information Retrieval}, vol. 3, no. 4, pp. 333--389, 2009.
+\bibitem{cormack2009rrf} G. V. Cormack, C. L. A. Clarke, and S. B\"uttcher, ``Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods,'' in \textit{Proceedings of the 32nd International ACM SIGIR Conference}, pp. 758--759, 2009.
+\bibitem{wang2024me5} L. Wang et al., ``Multilingual E5 Text Embeddings: A Technical Report,'' arXiv:2402.05672, 2024.
+\bibitem{gala2023indictrans2} J. Gala et al., ``IndicTrans2: Towards High-Quality and Accessible Machine Translation Models for All 22 Scheduled Indian Languages,'' arXiv:2305.16307, 2023.
+\bibitem{zhang2025ohrbench} Z. Zhang et al., ``OCR Hinders RAG: Evaluating the Cascading Impact of OCR on Retrieval-Augmented Generation,'' arXiv:2412.02592, 2024.
+\bibitem{wen2025abstention} B. Wen et al., ``Know Your Limits: A Survey of Abstention in Large Language Models,'' \textit{Transactions of the Association for Computational Linguistics}, vol. 13, 2025.
+\end{thebibliography}
+\endgroup
+
+\end{document}

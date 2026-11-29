@@ -125,3 +125,8 @@ venv-stale/
 .env.bak*
 *.bak
 __pycache__/
+
+# LaTeX tool caches and binary used to compile the submission documents
+Submission Documents/.tectonic-cache/
+Submission Documents/.fontconfig-cache/
+Submission Documents/tectonic.exe
